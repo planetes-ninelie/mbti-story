@@ -1,6 +1,6 @@
-# MBTI Story
+# 安谧与提艾
 
-桌面和移动浏览器共用的 Vue 3 + TypeScript 前端。当前包含首页、语言设置示例和未找到页面，不包含 MBTI 业务功能。
+在桌面或移动浏览器中扮演 16 名角色之一，阅读剧情、选择行动并解锁结局。项目使用 Vue 3 和 TypeScript，以 [HTML Demo](docs/安谧与提艾.html) 为内容基准。
 
 ## 启动项目
 
@@ -11,23 +11,23 @@ npm ci
 npm run dev
 ```
 
-打开终端输出的本地地址，进入「设置」切换语言。当前语言仅在页面运行期间保留。用同一局域网的手机查看时，运行 `npm run dev -- --host 0.0.0.0`，并打开终端显示的 Network 地址。
+打开终端输出的本地地址，选择角色并开始故事。刷新游玩页会回到当前角色的开场。用同一局域网的手机查看时，运行 `npm run dev -- --host 0.0.0.0`，并打开终端显示的 Network 地址。
 
-## 添加页面
+## 更新剧本
 
-- 在 `src/views/<module>/` 按业务模块组织页面、模块内组件和组合式函数。
-- 在 `src/router/index.ts` 注册路由，用动态 `import()` 加载页面。跨模块公共组件放在 `src/components/`，真实接口接入时在 `src/api/` 按业务归类。
-- 跨页面共享业务状态放在 `src/stores/`，文案放在 `src/locale/`。用 `@/` 引用 `src/` 下的模块。
-- 全局样式在 `src/assets/main.css`；组件样式使用 scoped SCSS。Tailwind CSS 用于工具类，Vant 组件按需引入对应样式。
+更新 Demo 中的数据后，运行 `npm run story:generate`，再运行 `npm test` 检查生成结果。生成脚本只读取指定的剧情、角色和素材字面量，不执行 Demo。不要直接编辑 `src/views/story/data/` 中的生成文件。游玩状态由剧情页持有，不保存在浏览器存储中。
 
 ## 检查与构建
 
 ```sh
 npm run format:check
+npm test
 npm run build
 npm run preview
 ```
 
-`npm run build` 先做类型检查，再生成 `dist/`。默认部署在域名根路径；部署到子目录时，参考 `.env.example`，在 `.env.production.local` 设置 `VITE_BASE_URL=/mbti-story/` 后重新构建。使用 Hash 路由，设置页地址形如 `/mbti-story/#/settings`，不需要为应用子路由配置服务端回退。
+`npm test` 使用 Node.js 22.18+ 的 TypeScript 类型剥离。浏览器冒烟测试需要已安装的 Playwright 和 Chromium；启动开发服务后，用 `PLAYWRIGHT_MODULE` 指定 Playwright 入口，执行 `npm run test:browser`，可用 `STORY_URL` 指定预览地址。
 
-本项目面向现代桌面和移动浏览器，不包含原生桥接或旧 WebView 降级构建。
+`npm run build` 先做类型检查，再生成 `dist/`。默认部署在域名根路径；部署到子目录时，参考 `.env.example`，在 `.env.production.local` 设置 `VITE_BASE_URL=/mbti-story/` 后重新构建。瓶的剧情地址形如 `/mbti-story/#/play/vessel`，不需要为应用子路由配置服务端回退。
+
+本项目面向现代桌面和移动浏览器，不包含原生桥接或旧 WebView 降级构建。图片沿用 Demo 外链，配音取决于设备语音支持；图片或音频不可用不阻断剧情。

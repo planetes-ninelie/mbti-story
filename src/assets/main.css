@@ -31,3 +31,47 @@ label {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+.story-control {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border: 1px solid #a996776f;
+  border-radius: 6px;
+  background: #202129f5;
+  color: #f1e8d4;
+  font: inherit;
+  line-height: 1.45;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.story-control:focus-visible {
+  outline-color: #efdab1;
+}
+
+.story-control:disabled,
+.story-control[aria-pressed='false'] {
+  color: #a7a6a9;
+  border-color: #7b77776f;
+}
+
+.story-control:disabled {
+  cursor: not-allowed;
+}
+
+.story-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+
+@media (hover: hover) {
+  .story-control:not(:disabled):hover {
+    background: #383231;
+    border-color: #cfb98f;
+  }
+}

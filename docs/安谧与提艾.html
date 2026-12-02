@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>安谧与提艾 · MBTI古风角色扮演</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"KaiTi","STKaiti","Noto Serif SC",serif;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0e;color:#f2ecdc;}
+.wrapper{position:relative;width:100%;height:100%;max-width:520px;margin:0 auto;overflow:hidden;}
+
+/* 背景层 */
+.bg-layer{position:absolute;inset:0;background-size:cover;background-position:center;transition:background-image 0.8s ease;}
+.bg-layer::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.15) 0%,rgba(0,0,0,0.55) 100%);}
+
+/* 中央立绘（全身竖幅，放大主体，下半身延伸出画面底部） */
+.sprite{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:192%;object-fit:contain;object-position:top;opacity:0;transition:opacity 0.6s ease;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55));}
+.sprite.show{opacity:1;animation:breathe 3.4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{margin-top:0;}50%{margin-top:-7px;}}
+/* 情绪态：冷厉 / 怒目 / 含笑 / 温柔 / 哀戚 / 讨饶 */
+.sprite[data-mood="cold"]{filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55)) saturate(0.82) contrast(1.08) brightness(0.96);}
+.sprite[data-mood="angry"]{filter:drop-shadow(0 8px 22px rgba(120,20,20,0.5)) saturate(1.18) contrast(1.12) brightness(0.95);transform:translateX(-50%) scale(1.04);}
+.sprite[data-mood="smile"]{filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55)) saturate(1.06) brightness(1.06);}
+.sprite[data-mood="soft"]{filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55)) saturate(0.92) brightness(1.02);}
+.sprite[data-mood="sad"]{filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55)) saturate(0.7) brightness(0.88) contrast(0.95);}
+.sprite[data-mood="plead"]{filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55)) saturate(0.95) brightness(1.03);transform:translateX(-50%) scale(0.97);}
+.self-avatar[data-mood="cold"]{filter:saturate(0.82) contrast(1.08);}
+.self-avatar[data-mood="angry"]{filter:saturate(1.18) contrast(1.12);}
+.self-avatar[data-mood="smile"]{filter:saturate(1.06) brightness(1.06);}
+.self-avatar[data-mood="soft"]{filter:saturate(0.92) brightness(1.02);}
+.self-avatar[data-mood="sad"]{filter:saturate(0.7) brightness(0.88);}
+.self-avatar[data-mood="plead"]{filter:brightness(1.03);}
+
+/* 名字标签 */
+.name-tag{position:absolute;top:16%;left:50%;transform:translateX(-50%);padding:4px 14px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.15);border-radius:4px;font-size:15px;letter-spacing:2px;opacity:0;transition:opacity 0.5s;white-space:nowrap;}
+.name-tag.show{opacity:1;}
+
+/* 章节标题 */
+.chapter-tag{position:absolute;top:6%;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:5px;color:#c9b98f;opacity:0;transition:opacity 0.5s;text-shadow:0 2px 8px rgba(0,0,0,0.8);}
+.chapter-tag.show{opacity:1;}
+
+/* 旁白 */
+.narration{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);width:86%;font-size:17px;line-height:1.9;text-align:center;color:#e8e2d0;opacity:0;transition:opacity 0.5s;text-shadow:0 2px 8px rgba(0,0,0,0.85);}
+.narration.show{opacity:1;}
+
+/* 对话框 */
+.dialog-box{position:absolute;bottom:0;left:0;right:0;padding:16px 18px 24px;display:none;gap:13px;align-items:flex-start;border-top:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);}
+.dialog-box.show{display:flex;}
+.self-avatar{width:64px;height:64px;border-radius:6px;object-fit:cover;border:1.5px solid rgba(255,255,255,0.35);flex-shrink:0;background:#222;display:none;}
+.self-avatar.show{display:block;}
+.dialog-main{flex:1;min-width:0;}
+.dialog-name{font-size:14px;letter-spacing:2px;margin-bottom:6px;opacity:0.9;}
+.dialog-text{font-size:16.5px;line-height:1.75;white-space:pre-wrap;}
+.dialog-text .cursor{display:inline-block;width:7px;height:17px;background:#fff;margin-left:4px;vertical-align:middle;animation:blink 0.7s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* 选项 */
+.option-group{position:absolute;bottom:180px;left:18px;right:18px;display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transition:opacity 0.4s;}
+.option-group.show{opacity:1;pointer-events:auto;}
+.option-btn{padding:12px 15px;background:rgba(35,32,42,0.72);border:1px solid rgba(255,255,255,0.2);border-radius:9px;color:#f2ecdc;font-size:15.5px;text-align:left;cursor:pointer;transition:0.25s;line-height:1.5;backdrop-filter:blur(6px);}
+.option-btn:hover{background:rgba(70,60,80,0.8);border-color:rgba(255,255,255,0.45);transform:translateX(4px);}
+
+/* 选人界面（精简：人物图 + 名字 + MBTI） */
+.select-screen{position:absolute;inset:0;background:#0a0a0f;z-index:50;overflow-y:auto;padding:26px 18px 40px;}
+.select-title{text-align:center;font-size:24px;letter-spacing:6px;color:#e6d8b8;margin-bottom:22px;}
+.char-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.char-card{background:rgba(30,30,40,0.55);border:1px solid rgba(255,255,255,0.14);border-radius:12px;overflow:hidden;cursor:pointer;transition:0.3s;display:flex;flex-direction:column;align-items:center;padding:14px 10px 12px;}
+.char-card:hover{background:rgba(60,50,70,0.7);transform:translateY(-4px);}
+.char-card .cimg{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;margin-bottom:10px;background:rgba(0,0,0,0.25);}
+.char-card h3{font-size:19px;color:#f0ddb9;letter-spacing:3px;}
+.char-card .mbti{font-size:12px;color:#aaa;letter-spacing:2px;margin-top:3px;}
+
+/* 角色登场介绍页 */
+.intro-overlay{position:absolute;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 35%,rgba(20,20,30,0.92),rgba(6,6,10,0.97));display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center;}
+.intro-overlay.show{display:flex;}
+.intro-role{font-size:13px;letter-spacing:6px;color:#c9b98f;margin-bottom:18px;}
+.intro-sprite{width:58%;max-height:46%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,0.6));margin-bottom:16px;}
+.intro-name{font-size:30px;letter-spacing:6px;margin-bottom:6px;}
+.intro-mbti{font-size:14px;letter-spacing:3px;color:#ccc;margin-bottom:4px;}
+.intro-title{font-size:14px;color:#bbb;margin-bottom:16px;letter-spacing:2px;}
+.intro-desc{font-size:15px;line-height:1.9;color:#ddd;max-width:84%;}
+.intro-hint{position:absolute;bottom:34px;font-size:12px;color:#888;letter-spacing:2px;animation:blink 1.6s infinite;}
+
+/* 音乐开关 */
+.music-btn{position:absolute;top:14px;right:14px;z-index:30;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.2);color:#e6d8b8;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+/* 返回键 */
+.back-btn{position:absolute;top:14px;left:14px;z-index:30;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.2);color:#e6d8b8;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.back-btn:hover{background:rgba(70,60,80,0.8);}
+.voice-btn{position:absolute;top:14px;right:62px;z-index:30;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.2);color:#e6d8b8;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tip-skip{position:absolute;bottom:6px;right:16px;font-size:11px;color:#777;z-index:5;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="bg-layer" id="bg"></div>
+  <div class="chapter-tag" id="chapterTag"></div>
+  <div class="name-tag" id="nameTag"></div>
+  <img class="sprite" id="npcSprite" src="" alt="">
+  <div class="narration" id="narration"></div>
+
+  <div class="dialog-box" id="dialogBox">
+    <img class="self-avatar" id="selfAvatar" src="" alt="">
+    <div class="dialog-main">
+      <div class="dialog-name" id="dialogName"></div>
+      <div class="dialog-text" id="dialogText"></div>
+    </div>
+  </div>
+
+  <div class="option-group" id="optionGroup"></div>
+  <button class="back-btn" id="backBtn" title="返回" style="display:none">‹</button>
+  <button class="voice-btn" id="voiceBtn" title="配音开关">🗣</button>
+  <button class="music-btn" id="musicBtn" title="音乐开关">♪</button>
+  <div class="tip-skip">轻触画面可跳过文字</div>
+
+  <!-- 角色登场介绍页 -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-role" id="introRole">登场</div>
+    <img class="intro-sprite" id="introSprite" src="" alt="">
+    <div class="intro-name" id="introName"></div>
+    <div class="intro-mbti" id="introMbti"></div>
+    <div class="intro-title" id="introTitle"></div>
+    <div class="intro-desc" id="introDesc"></div>
+    <div class="intro-hint">轻触继续</div>
+  </div>
+
+  <div class="select-screen" id="selectScreen">
+    <div class="select-title">「安谧」与「提艾」</div>
+    <div class="char-grid" id="charGrid"></div>
+  </div>
+</div>
+
+<script>
+/* ================= 立绘 / 场景图 ================= */
+const IMG = {
+  ping:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GylJbSfI9o598ixkGvZcmZuKndh",
+  qi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IaUqbGFPXoBL21xi6RocgQ6unCe",
+  ba:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TJkxbRGtKoSPP8xjBKYceRLMneh",
+  gu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F6xabbup6oCCiax5e5QcIrUAnKg",
+  fa:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KZgsbb94ZooNm9xWqcHceXB3nqb",
+  die:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DTSWbfTURomyOmxUJnfcYnnWnVg",
+  jian:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HBAibHxFtoqbhNx86eocAF6Jnlc",
+  hong:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MT6LbRRKho0ooUxdr2xcMQFJndb",
+  ji:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TnBFboCzOoXnNExoyy9ciLoGnBh",
+  hu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZQX3bds2IopehJxMV95c18h5nub",
+  chi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DTEGbuMY2oAEm7xEBdsc45t7nHh",
+  san:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YircbLiv2oQSDwxmbQJcXoJvnKb",
+  zuan:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zv9ybNPUGopzpGx6YyDcYVcinUd",
+  hua:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EKfgbZ2foo5V79xnNw9c1UavnXe",
+  mo:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KvIRbfUIWoo6Q9xOmQbc7NbUn7k",
+  chui:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WoNIbGP6jou4lKxaoIJcxgQanIf"
+};
+/* 表情变体预留槽位：IMG_VAR[角色id][情绪] = 持久链接；未填则回退常态立绘 IMG[id] */
+const IMG_AVATAR = {
+  ping:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H33HbBLrRo5Nd5xFSUNcUEdenOc",
+  qi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IYeybGs35o3y8QxQlblcFZx9nwc",
+  ba:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LOaEbrQd8oIB6vx4szhcGnhin7f",
+  gu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZyVVbh98bof1HYxWd2PcTMkvnHb",
+  fa:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SxwjbTZXAogZlTx2zhrcOsEVn8f",
+  die:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QTHubbiAho7d8ixiIkkckX9Ancg",
+  jian:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K9Rtb71rwoQmbexFpc3cbiGynnh",
+  hong:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SNoYb6hTGo3FXfxcu97cZqlpn6e",
+  ji:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y2Pcb3LB5ob23mxEJdMcFuMCnMe",
+  hu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZShibhTEnok7GixYqUGcfBfpnic",
+  chi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EeqWboUq5odxQixelwLchcMxned",
+  san:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E8Djb41uZoPmVkxNgqBcncOfnOg",
+  zuan:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AZg1bO0Rsow1ObxcDPkcR5gRnvc",
+  hua:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KGlTb0BUtod3n2xswpOcdaz7n9g",
+  mo:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T83ibteXmoyFBoxKiLpchgcYnsg",
+  chui:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B80wbGNTgoMOPWxPrZAcuHatnzf"
+};
+const IMG_VAR = {
+  qi:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IytWbU6QsoECsmx7SPvcEqjLnkb"},
+  ba:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IPKnbiLrEofJjzxw2xac5i24nJg",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JT8YbmareolUOFxQ7yacUkkOnod"},
+  san:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KI6LbudP6oKKkVxROiScUORqnXc",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I9hcbcG9KoImyYxA9rncRhQCnN8"},
+  ping:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WxOibVP7LoZVjmxIS2Uc8z6knO7"},
+  ji:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QTjFbsrGBoMiaOx0wxecPifsnbb"},
+  chi:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VdO1bHawZoiPdKxJvYVcsdWinkb"},
+  jian:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EUCRbksDEoV2UKxHxOycSS0DnKb",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O7zmbdM1Io4WcexyAuPceiPSnDf"},
+  mo:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CIzGbNyVioemW2xb0wFc4rzFnBb",cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KPdaboajcoXu48xQsmPcYAGRnUh",smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CX2zb5UU5o41VpxDfbBctUtbnHf"},
+  hu:{soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RPBmbmU5eovqrpxWgkbc2PxCnsh"},
+  die:{sad:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IlaCbHARBoJaNAxMNczcmyVZnsr",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JzOdbfHd0oy5rdxWX14ckuLenre"},
+  hong:{plead:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fm5cbsxOpomngVx1sn7cb5vvnie"},
+  gu:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UY8MbPTEzoICVNxT9V9c1fzBnVh"},
+  chui:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SffGbu05doAy59xaGewcUjWyn9c"},
+  zuan:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AW4QbQEfnoXAiBxNygJc9a2Cnzc"}
+};
+function pickImg(id, mood){
+  if(mood && IMG_VAR[id] && IMG_VAR[id][mood]) return IMG_VAR[id][mood];
+  return IMG[id];
+}
+const BG = {
+  palace:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZswVb4pRVoP1wJxQXfxcyfg5nch",
+  teahouse:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zh3YbZWb7oYNFCxGllTcup8xned",
+  border:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J3YAbIqxtofJO1x8M2LcBIOQnkc",
+  temple:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LlD6bNZfxosqdBx71X4cnWKYnTb",
+  garden:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DjBGbPuDxodfe5xObkccBNVYnsb",
+  coast:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QBkabfaX1opwC2xJgMycVqyBnA2",
+  armory:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XDHCbrCXZoQbWHxFyMHcIIUtnfd",
+  brothel:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K8aBbIIyGoRIZlxpwjkcKh66nDc",
+  road:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YQrmbYxO7o5jtlxjMbgcqtgSnFe",
+  east:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JdSbbFylioc9nUxXLEpcHu2PnNe"
+};
+
+const charList = [
+  {id:"ping", name:"瓶", mbti:"INTP", title:"边境行商", gender:"女", nation:"安谧", color:"#9a7bbf",
+   intro:"首饰满身，宝石单眼镜压在眼尾，古董团扇轻摇。游走两国边境的行商，也是把各路情报拿来买卖的掮客。明面上与谋士旗交易最深，可这条命，欠着长公主霸一笔还不完的恩情。"},
+  {id:"qi", name:"旗", mbti:"INTJ", title:"谋士", gender:"男", nation:"安谧", color:"#5b8fc4",
+   intro:"身姿端正如松，袖底常藏一局残棋。安谧十七王爷伞的幕僚，没日没夜为他铺路布局。心思深沉，直觉从不出错，与敌国国师法是旧识。在其心中，王爷的利益便是最高的棋理。"},
+  {id:"ba", name:"霸", mbti:"ENTJ", title:"帝姬", gender:"女", nation:"安谧", color:"#c47bb0",
+   intro:"安谧年纪最长的王女，额间一颗福痣，眉眼英气。房中时刻悬着一柄长剑，聪明能干，疑心却重。其有意储君之位，明面是和善威严的大姐，暗地铺开情报网，逐一提防诸王——尤其闲散的伞。"},
+  {id:"gu", name:"骨", mbti:"ENTP", title:"游侠", gender:"男", nation:"安谧", color:"#a07bbf",
+   intro:"侧分刘海，高束马尾，一顶斗笠常年压得低。四处游山玩水，爱凑热闹，专捉弄欺压百姓的大人物，捉弄完便跑。没人知道，其是安谧流落在外的已故五王子。"},
+  {id:"fa", name:"法", mbti:"INFJ", title:"国师", gender:"男", nation:"提艾", color:"#5bbf9a",
+   intro:"而立之年已是一头白发，额间天印纹沉静如石。提艾呼风唤雨的大祭司，爱品茗，在百姓心中威望极高。可储位之争步步紧逼，终将被推到悬崖边，被迫为太子墨站一次队。"},
+  {id:"die", name:"蝶", mbti:"INFP", title:"郡主", gender:"女", nation:"安谧", color:"#63bf8a",
+   intro:"圆眼雾眉，长睫毛垂着，身上天生一缕花香，引得花蝶绕身。安谧七公主，随身藏着一把匕首。世人当其是与世无争的小白花，只有其记得，那些欺负过她的王子，一个都跑不掉。"},
+  {id:"jian", name:"剑", mbti:"ENFJ", title:"剑客", gender:"男", nation:"提艾", color:"#4fae78",
+   intro:"龙须高马尾意气风发，右嘴角下一颗食禄痣，铁剑负背。父母双亡的孤儿，带着同样无依的虹上山学武，下山闯荡江湖，行侠仗义。其对危机的察觉，快过出剑。"},
+  {id:"hong", name:"虹", mbti:"ENFP", title:"剑客", gender:"女", nation:"提艾", color:"#6fc48f",
+   intro:"天生卷毛，用筷子半扎头发，露出两颗犬牙，木剑背在身后。提艾孤儿，寒冬里被剑认作妹妹。剑术平平，力气却大得惊人，幸运值高得离谱，最爱跟骨琢磨教训坏人的鬼点子。"},
+  {id:"ji", name:"机", mbti:"ISTJ", title:"丞相", gender:"男", nation:"提艾", color:"#5b8fb8",
+   intro:"三眼微白，弱冠白头，官帽端正，卷宗不离手。原是提艾兵部尚书，掌握朝堂一半兵权。治军严苛，军纪严明。权衡之后认定长公主霸更有帝王作风，暗地站向她——而王上已经开始忌惮其。"},
+  {id:"hu", name:"护", mbti:"ISFJ", title:"院判", gender:"女", nation:"安谧", color:"#63b8a0",
+   intro:"眼睛澄澈，秋波宛转。安谧太医院地位最高的御医，医术高超，制药与制毒都是顶尖。对谁都温柔体贴，暗地待郡主蝶极好，教她辨药理，也一点一点暗示她如何用药理反击仇人。"},
+  {id:"chi", name:"尺", mbti:"ESTJ", title:"海防总司", gender:"女", nation:"提艾", color:"#5b9fc4",
+   intro:"眉眼上挑，一柄折扇常握在手。提艾海防总司，及笄之年便被破格统领海防。疑心病重，腹黑记仇，稽查半点岔子漏不过去。同为女子，其极欣赏霸的行事作风，早已暗地站队帝姬。"},
+  {id:"san", name:"伞", mbti:"ESFJ", title:"王爷", gender:"男", nation:"安谧", color:"#7b9ec4",
+   intro:"安谧十七王子，眉间一颗福痣，与各位王兄王姐都相处和睦。君子六艺与霸不相上下，却一直深藏不露。常持一柄伞，伞柄拔出便是长剑。表面与世无争，城府却不浅。"},
+  {id:"zuan", name:"钻", mbti:"ISTP", title:"剑匠", gender:"男", nation:"安谧", color:"#c4a35b",
+   intro:"右脸两道交叉刀疤，常被半边刘海挡住。在安谧城南开剑铺，真实身份却是潜伏的敌国间谍，专司刺杀。平时沉默寡言，一开口一针见血，能动手绝不动口，杀人几乎一剑封喉。"},
+  {id:"hua", name:"画", mbti:"ISFP", title:"世子", gender:"女", nation:"提艾", color:"#c4a35b",
+   intro:"从提艾交换到安谧的质子，女扮男装，右眼下一颗苦痣。王上舍不得亲王子出质，便由其顶上。与太子墨情同兄妹，心里却不单纯——一直在暗自积蓄势力，想扶摇直上，成为地位最高的人。"},
+  {id:"mo", name:"墨", mbti:"ESTP", title:"太子", gender:"男", nation:"提艾", color:"#c49a4f",
+   intro:"剑眉星目，狐眼虎牙，逍遥倜傥。提艾太子，行事看似风流无章法，实则暗度陈仓。妹妹画离开后，其野心达到顶峰，逼迫国师法站队，集兵逼宫，准备弑父称王。很早便查到画并非亲妹。"},
+  {id:"chui", name:"锤", mbti:"ESFP", title:"花魁", gender:"女", nation:"提艾", color:"#d4b25f",
+   intro:"一双桃花眼勾人，美艳动人，口齿伶俐。潜伏在安谧的提艾间谍刺客，专司探查刺杀，常抱琵琶——琵琶头拔出便是双刀。爱呆呆的美男，常与剑匠钻交换情报，后一同效命质子画。"}
+];
+
+/* ================= 剧情（三章 / 每条线） =================
+   节点：
+   {t:"nar",  bg, ch, text, next}                 旁白（无对话框无立绘）
+   {t:"say",  bg, speaker, text, options|next}    对话；speaker=角色id 或 "self"
+   {t:"end",  bg, text}                           结局旁白
+   options: [{text, next}]  next 指向 nodes 内 id 或 end_xxx
+==================================================== */
+const stories = {
+ping:{
+ start:"ping_1",
+ nodes:{
+  ping_1:{t:"nar",bg:"teahouse",ch:"第一章 · 入局 · 珍宝阁",text:"安谧边境，珍宝阁内香囊盈架，铜铃随门帘轻晃。你摇着古董团扇，把今日收来的各路消息分门别类——有真有假，价钱各异。宝石单眼镜后的目光扫过门外，一道熟悉的身影掀帘而入。",next:"ping_2"},
+  ping_2:{t:"say",bg:"teahouse",speaker:"qi",mood:"cold",text:"（谋士旗在你对面落座，指尖敲了敲桌面）昨日我交给你的那份边军布防，转头就出现在西市另一位客人案上。你倒是把我的情报，卖得很痛快。",options:[
+    {text:"笑着把一份新情报抛过去抵账：“这份抵你那份，如何？”",next:"ping_3"},
+    {text:"不急辩解，先反问他：“这次你要买的，又是哪一路消息？”",next:"ping_3"},
+    {text:"搪塞旗，转而先探听提艾海防近来的动向",next:"ping_3"}]},
+  ping_3:{t:"nar",bg:"border",ch:"第二章 · 波澜 · 关道风声",text:"三日后，边境风声骤紧。你经手的几条消息不知走漏了哪一环，竟牵动安谧与提艾两边的眼线。商队在关口被截查，你夹在两方之间，每一句话都可能成把柄。夜里，长公主府的密令悄悄送到你手上。",next:"ping_4"},
+  ping_4:{t:"say",bg:"palace",speaker:"ba",mood:"cold",text:"（霸倚在案前，长剑在侧，声音不高）瓶，你替我做过的事，我都记着。如今外头查得紧，你那条明面上和旗往来的路，还走不走得下去，自己掂量。我只要结果。",options:[
+    {text:"应下继续为她盯紧旗与伞",next:"ping_5"},
+    {text:"讨价还价，先求一条安全脱身的商路",next:"ping_5"},
+    {text:"含糊其辞，两面都不得罪",next:"ping_5"}]},
+  ping_5:{t:"nar",bg:"teahouse",ch:"第三章 · 定局 · 恩债分明",text:"风波渐息，你重新坐回珍宝阁案后。旗看穿你两头周旋，却不点破；霸的恩情压在心头，边境商路又牵连着提艾眼线。这一回，你要把自己这枚棋子，落在谁的棋盘上。",next:"ping_6"},
+  ping_6:{t:"say",bg:"teahouse",speaker:"qi",mood:"cold",text:"（旗收起身畔残棋，抬眼看你）情报一道，人心一颗。你到底替谁跑腿，我心里有数。今日你给句准话，日后便不必再来回兜圈子。",options:[
+    {text:"把旗递来的半真半假情报转手送入长公主府",next:"end_ping_a"},
+    {text:"还清欠霸的恩情，此后只为自己买卖消息",next:"end_ping_b"},
+    {text:"抽身退向边境商路，做个谁都摸不透的孤商",next:"end_ping_c"}]},
+  end_ping_a:{t:"end",bg:"palace",text:"【结局 · 假戏真做】\n你把旗递来的情报转手送入长公主府。旗明知你在两头周旋，却仍由着你——他知道你最终要还的那笔恩情，记在霸名下。边境风声渐紧，你这枚游走黑白之间的棋子，反而成了两方都不敢轻动的人。"},
+  end_ping_b:{t:"end",bg:"palace",text:"【结局 · 恩债难偿】\n你回到长公主府复命。霸只淡淡看你一眼：“你替我做的事，不必日日挂在嘴上。”可你心里清楚，那日若不是她出手相救，你早已成了边境无名尸。情债比情报更难还，你只能继续替她盯着旗，也盯着伞。"},
+  end_ping_c:{t:"end",bg:"border",text:"【结局 · 边境孤商】\n你凭着三寸不烂之舌从关卡脱身，也因此被海防列入重点盘查名册。商路收窄，情报网反而向江湖与提艾民间延展。你摇着团扇继续走南闯北，真假消息经你之手，再无人能辨全貌。"}
+ }
+},
+qi:{
+ start:"qi_1",
+ nodes:{
+  qi_1:{t:"nar",bg:"palace",ch:"第一章 · 入局 · 王府残棋",text:"十七王府后院，落子声清脆。你端坐棋盘前，对面是王爷伞。案上摊着半张朝堂势力图，诸王党羽的名字被你逐一圈出。夜已经深了，你却毫无倦意——这盘棋，你已替他铺了多年。",next:"qi_2"},
+  qi_2:{t:"say",bg:"palace",speaker:"san",mood:"smile",text:"（伞把玩着伞柄，含笑开口）先生替我筹谋这些日子，我都记着。只是长公主霸近来动作频频，禁军里都有她的人。依先生看，我该先动哪一处？",options:[
+    {text:"先断霸安插在外的眼线，剪除其耳目",next:"qi_3"},
+    {text:"修书旧识法，在提艾散布流言，搅乱她外援",next:"qi_3"},
+    {text:"留条后路，先照拂郡主蝶，收拢宗室人心",next:"qi_3"}]},
+  qi_3:{t:"nar",bg:"temple",ch:"第二章 · 波澜 · 旧识来书",text:"布局铺开后，阻力比预想中来得快。王上似有所察，朝中几位老臣被逐一问询；你与提艾国师法的旧日书信，也在此时辗转送到你案头。那一头储位之争已是水火，这一头，你的棋路不能露半分破绽。",next:"qi_4"},
+  qi_4:{t:"say",bg:"temple",speaker:"fa",mood:"calm",text:"（法执茗不语，隔着千里传书，字句仍沉静）多年不见，你仍在替人执棋。我这国师之位自身难保，你求我搅乱安谧，怕是找错了人。……你我旧识，我只劝你一句，棋下得太深，容易把自己也压进去。",options:[
+    {text:"婉言辞谢，不把旧识拖下水",next:"qi_5"},
+    {text:"另寻外力，借人事慢慢蚕食各派",next:"qi_5"},
+    {text:"记下蝶这步棋，替她在伞面前留体面",next:"qi_5"}]},
+  qi_5:{t:"nar",bg:"palace",ch:"第三章 · 定局 · 落子无悔",text:"朝堂风向一日三变，伞的实力藏在温润笑意之下，你的布局却已步步到位。眼线、宗室、外援，三条线逐一落定。你抬眼看向棋盘，最后一子，该往何处放。",next:"qi_6"},
+  qi_6:{t:"say",bg:"palace",speaker:"san",mood:"soft",text:"（伞倾身过来，声音压得很低）先生这些日子没日没夜为我铺路，我都看在眼里。下一步，是继续藏着，还是该让朝中有些人看看我的分量了？",options:[
+    {text:"定下调子：先敛锋芒，逐一拔除霸的外围眼线",next:"end_qi_a"},
+    {text:"不扰旧识，改走安谧内部路线，借卷宗人事渐进",next:"end_qi_b"},
+    {text:"看穿蝶的隐忍，不点破，替伞记下这层宗室人情",next:"end_qi_c"}]},
+  end_qi_a:{t:"end",bg:"palace",text:"【结局 · 谋定而后动】\n你替伞定下调子：先敛锋芒，逐一拔除霸的外围眼线，再图禁军与朝堂。你布局从不出错，忠心给了这位王爷，其余人等皆是棋盘上的子。夜深复盘棋谱时你也清楚——这盘棋一旦落子，便没有悔棋的余地。"},
+  end_qi_b:{t:"end",bg:"temple",text:"【结局 · 旧识不涉局】\n你没有强求法出手。旧日交情归交情，家国立场归立场。回到王府，你改走安谧内部路线，借卷宗与人事慢慢蚕食各派。法在提艾被墨逼迫站队的消息传来时，你对着棋盘沉默良久，终究什么也没做。"},
+  end_qi_c:{t:"end",bg:"garden",text:"【结局 · 袖底藏锋】\n你看穿蝶的隐忍与报复心，却没有点破。你替她在伞面前留了体面，也替伞记下这七公主是可收拢的宗室。棋路之外，你第一次生出一丝犹疑，可很快把它按回心底，继续为伞铺路。"}
+ }
+},
+ba:{
+ start:"ba_1",
+ nodes:{
+  ba_1:{t:"nar",bg:"palace",ch:"第一章 · 入局 · 长公主府",text:"长公主府内，长剑悬于壁上。案头堆着各路人马送来的密报，你提笔逐一批阅，眉峰不扬。宫中眼线的回报一封接一封，储位之争，已经摆到了明面上。你是年纪最长的王女，这把椅子，你志在必得。",next:"ba_2"},
+  ba_2:{t:"say",bg:"palace",speaker:"ping",mood:"calm",text:"（心腹瓶掀帘进来，团扇收起，压低声音）殿下。十七王爷伞私下联络了禁军一位副统领，往来密信已被人截下。他藏得深，可这一步，终究露了头。",options:[
+    {text:"结果导向：直接召伞入宫，当面把密信掷在他面前",next:"ba_3"},
+    {text:"先不动声色，悄悄收束伞在禁军与宫外的兵权",next:"ba_3"},
+    {text:"连夜召丞相机与海防总司尺，商议对策",next:"ba_3"}]},
+  ba_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 眼线反被拔",text:"你的动作引来了诸王反扑。几名安插在宫外的眼线先后被拔除，密报送进府中的路子一条条被掐断。疑心是你的护身甲，也是你的煎熬——你必须在最短时间内分清，谁是真心归附，谁是装出来的温顺。",next:"ba_4"},
+  ba_4:{t:"say",bg:"armory",speaker:"ji",mood:"calm",text:"（机捧着卷宗入内，白头微垂）殿下要收禁军兵权，臣已拟好三处交接章程。只是王上近来对臣多有裁抑，臣出面，怕反而打草惊蛇。请殿下示下，这盘棋，是先收外围，还是先稳军中。",options:[
+    {text:"与机商定，借海防尺的人手从外围迂回",next:"ba_5"},
+    {text:"要他把可行对策逐条列清，你只要结果",next:"ba_5"},
+    {text:"先按兵不动，再观察诸王几日动向",next:"ba_5"}]},
+  ba_5:{t:"nar",bg:"palace",ch:"第三章 · 定局 · 帝姬临朝",text:"内外臂膀渐渐归位，朝中人心向背已可看清。伞的温和面皮下藏着城府，其余各王各有盘算。你立在长公主府的长剑之下，知道正面收拢权柄的时机，已经到了。",next:"ba_6"},
+  ba_6:{t:"say",bg:"palace",speaker:"chi",mood:"angry",text:"（尺折扇一合，锋芒毕露）殿下赏识，臣自当效力。海防虽在提艾地界，安谧诸王若敢在外勾结，臣的关卡第一道不放过。只是这朝中之事，还需殿下拿主意——何时收网，臣听您一句话。",options:[
+    {text:"召伞入宫对峙，让朝中看清谁有帝王作风",next:"end_ba_a"},
+    {text:"循序渐进，先收外围兵权，再图禁军与朝堂",next:"end_ba_b"},
+    {text:"内外相护，把眼线与诸王势力逐一拔除",next:"end_ba_c"}]},
+  end_ba_a:{t:"end",bg:"palace",text:"【结局 · 帝姬临朝】\n你没有当场撕破脸，却把伞那副温和面皮记在心里。你行事果决，对策从不拐弯抹角，朝中各派系很快看清：这位长公主才是最有帝王作风的人。机与尺先后归入你麾下，剑悬于壁，只待储位一声定音。"},
+  end_ba_b:{t:"end",bg:"armory",text:"【结局 · 循序渐进】\n你采纳机的章程，先收外围兵权，再图禁军。隐忍与制衡并用，你让伞摸不清你的底牌，也让王上挑不出你的错处。瓶在暗中替你盯着各方，情报网一寸寸收紧。储位未明，可朝中人心已渐渐向你偏斜。"},
+  end_ba_c:{t:"end",bg:"palace",text:"【结局 · 内外相护】\n机掌兵权，尺镇海防，你得了内外两道臂膀。你依旧做那个能干和善、有威严的大姐，暗地里却把诸王的眼线一一拔除。疑心重是你的护身甲，也是你的枷锁——可在这深宫之中，不疑人，便只能被人所图。"}
+ }
+},
+gu:{
+ start:"gu_1",
+ nodes:{
+  gu_1:{t:"nar",bg:"road",ch:"第一章 · 入局 · 官道茶棚",text:"官道茶棚，斗笠压得低低。你刚捉弄完一名强占民田的员外，把贿银塞回被赶出门的农户手里。风从山道吹过，你拄着斗笠，正琢磨下一桩热闹往哪儿凑。身后忽然一阵拳风。",next:"gu_2"},
+  gu_2:{t:"say",bg:"road",speaker:"jian",mood:"angry",text:"（一拳风先到，剑横在你面前，怒目相向）光天化日，你这恶少又在欺压掌柜！——等等，认错人了。",options:[
+    {text:"不打不相识，拉两人去路边酒楼喝一杯",next:"gu_3"},
+    {text:"勾起兴趣：那员外背后是哪一位王族？顺藤摸瓜去查",next:"gu_3"},
+    {text:"顺口打听：安谧宫里当年失踪的五王子，可有传闻",next:"gu_3"}]},
+  gu_3:{t:"nar",bg:"border",ch:"第二章 · 波澜 · 仇家与旧闻",text:"虹在旁边噗嗤笑出声，你挑眉看热闹。你三两人结伴，一路行侠捉弄权贵，仇家也越结越多。酒肆茶坊里，你偶尔听见旁人提起早年宫中那位夭折的五王子，说者无心，你这听斗笠的却记下了。山道漫漫，身世这团雾，被你一点点拨开缝隙。",next:"gu_4"},
+  gu_4:{t:"say",bg:"teahouse",speaker:"ping",mood:"cold",text:"（行商瓶摇扇从旁经过，听见“五王子”三字，单眼镜后目光一闪，却只抛来一句不痛不痒的话）公子问这个做什么？陈年旧事，知道得多，死得快。……你倒不像寻常游侠，身上那股底子，藏不住。",options:[
+    {text:"笑一笑打岔，不追问她话里的意思",next:"gu_5"},
+    {text:"追着她问当年王宫旧事的细节",next:"gu_5"},
+    {text:"把疑问压下，先把眼前这趟热闹管完",next:"gu_5"}]},
+  gu_5:{t:"nar",bg:"palace",ch:"第三章 · 定局 · 斗笠故人",text:"顺着线索查到王府外缘，伞远远瞥来一眼，折扇在伞柄上轻轻一敲。那目光不像看寻常江湖客，倒像在认一个失散多年的故人。你摸了摸斗笠系带，江湖自在与王族血脉，第一次在你心里打了个照面。",next:"gu_6"},
+  gu_6:{t:"say",bg:"palace",speaker:"san",mood:"soft",text:"（伞含笑拱手，语气温和）这位游侠面生得很，却莫名让人觉得亲近。如不嫌弃，改日可到王府喝杯茶。朝中近来不太平，公子一个人在外行走，也多保重。",options:[
+    {text:"与剑虹结伴闯江湖，身世暂且搁下",next:"end_gu_a"},
+    {text:"不露身份远远退开，查清自己来历再回来",next:"end_gu_b"},
+    {text:"记下瓶的闪躲，暗自立下回王族的心",next:"end_gu_c"}]},
+  end_gu_a:{t:"end",bg:"road",text:"【结局 · 江湖三人】\n你、剑、虹就此结伴。虹和你天马行空，一肚子教训坏人的鬼点子；剑每次黑脸抓人，抓着抓着连青楼伙计都跟他熟了。你四处游山玩水，爱凑热闹，搞砸了也不觉得是大事。至于身世——江湖虽远，你倒也不急着回去。"},
+  end_gu_b:{t:"end",bg:"road",text:"【结局 · 斗笠故人】\n伞那一眼让你心里埋下了疑影。你继续在江湖上闯荡，却开始刻意打听安谧宗室旧事。流落民间多年，你早已习惯游侠自在，可血脉里那点王族印记，终究不是一顶斗笠能遮住的。"},
+  end_gu_c:{t:"end",bg:"border",text:"【结局 · 身世谜局】\n瓶的闪躲证实了你的来历并非寻常。你把斗笠压得更低，一边继续捉弄权贵，一边悄悄收集当年王子宫闱的线索。仇家虽多，你浑不在意；只是偶尔午夜酒醒，会想起自己究竟姓甚名谁。"}
+ }
+},
+fa:{
+ start:"fa_1",
+ nodes:{
+  fa_1:{t:"nar",bg:"temple",ch:"第一章 · 入局 · 国神庙",text:"提艾国神庙，铜炉焚香缭绕。白发垂落肩头，额间天印纹沉静如石。你独坐阶前品茗，听着庙外百姓为储位之争惶惶奔走。国师之尊，民心所系，可你心里清楚，这尊位已是风中之烛。",next:"fa_2"},
+  fa_2:{t:"say",bg:"temple",speaker:"mo",mood:"smile",text:"（太子墨佩剑而入，虎牙一露，开门见山）国师大人。孤这储位，还需大人一场祭祷定天命。朝中局势大人看得见——大人若肯站过来，日后风光，孤不会忘了您。",options:[
+    {text:"沉默良久，终是应下为墨做法（被迫站队）",next:"fa_3"},
+    {text:"托辞天意难测，以祭祀为由拖延时日",next:"fa_3"},
+    {text:"不动声色，暗中联络安谧的机与霸另寻出路",next:"fa_3"}]},
+  fa_3:{t:"nar",bg:"temple",ch:"第二章 · 波澜 · 香火与威逼",text:"庙外香火越旺，庙里的压力越重。墨的人日日在殿前徘徊，百姓却仍把你视作祈福的依靠。你感同身受着两方的苦与欲求，越是深知民心，越不愿轻易把这威望押给任何一党。旧日识旗的书信，也在此时辗转而至。",next:"fa_4"},
+  fa_4:{t:"say",bg:"border",speaker:"qi",mood:"cold",text:"（信上字迹冷静）法兄，安谧帝姬霸欲借你民心牵制提艾朝堂。你我旧识，我只问一句：这一步，你敢不敢迈。……提艾若乱，最先受苦的，是庙里这些信你的百姓。",options:[
+    {text:"攥紧茶盏，在两国之间权衡自己的站位",next:"fa_5"},
+    {text:"以缓待变，先保全亲信与典籍脱身",next:"fa_5"},
+    {text:"回书旧识，只谈百姓生计，不涉朝堂立场",next:"fa_5"}]},
+  fa_5:{t:"nar",bg:"temple",ch:"第三章 · 定局 · 祭司之择",text:"墨逼宫在即，庙中长明灯一盏盏亮起。你站在香炉青烟里，终于看清：这一次站队由不得你全凭本心。国师的威望、百姓的安危、旧识的棋局，三样压在一身，你必须选一个方向。",next:"fa_6"},
+  fa_6:{t:"say",bg:"temple",speaker:"mo",mood:"angry",text:"（墨按剑逼近一步，笑意淡了）大人考虑了这些时日，也该给孤一个准话了。天命在谁，本就在孤的兵权手里；大人的祭祷，不过是让天下人安心罢了。",options:[
+    {text:"应下为墨登储祭祀，民心威望尽付太子一党",next:"end_fa_a"},
+    {text:"继续拖延，把能保全的人典籍逐步转移",next:"end_fa_b"},
+    {text:"借安谧之势制衡，为百姓留一条后路",next:"end_fa_c"}]},
+  end_fa_a:{t:"end",bg:"temple",text:"【结局 · 被迫称臣】\n你为墨登储之位祭祀祷告，民心与威望尽付太子一党。白发垂落，天印纹下的眉眼再无波澜。你知道这是权柄压下来的站队，由不得你选；庙外百姓的香火仍旺，庙里的人，却已把自己祭给了储位之争。"},
+  end_fa_b:{t:"end",bg:"temple",text:"【结局 · 以缓待变】\n你用祭祀礼仪把墨的请求一拖再拖，暗中却把能保全的亲信与典籍逐步转移。你精通占卜，最懂“观势”二字——如今之势，不值得你把整座神庙押上去。墨在等，你也在等，看谁先沉不住气。"},
+  end_fa_c:{t:"end",bg:"border",text:"【结局 · 旧识棋局】\n你没有立刻答复旗。你一生信的是感应与人心，而非权谋算计。安谧若能借你的威望制衡提艾，提艾朝堂又会如何反制？你品着冷茶，预见自己终将被夹在两国之间，唯盼百姓少受些兵燹。"}
+ }
+},
+die:{
+ start:"die_1",
+ nodes:{
+  die_1:{t:"nar",bg:"garden",ch:"第一章 · 入局 · 花间药囊",text:"御花园内，花香随风吹散，花蝶绕着你衣袂翻飞。你垂着眼，长睫毛在雾眉下投出浅影。袖中那把匕首冰凉贴身，听着宫女低声说起今日哪位王子又在宴上笑谈欺辱旁支宗室。",next:"die_2"},
+  die_2:{t:"say",bg:"garden",speaker:"hu",mood:"soft",text:"（院判护悄悄将一只药囊塞进你手中，声音温柔却意味深长）郡主，这里头几味药，慢的可扰人神智，快的可夺人性命。药性我都写在笺上了。……您受的委屈，我都看在眼里。",options:[
+    {text:"借力打力：栽赃一位王子，让他们彼此狗咬狗",next:"die_3"},
+    {text:"不再周旋，在仇人的酒里直接下药，亲手了结",next:"die_3"},
+    {text:"先去寻长公主霸庇护，积蓄力量再慢慢算账",next:"die_3"}]},
+  die_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 宗室内斗",text:"你的计策一步步铺开。几位王子因一桩“赃物”在宴上反目，互相攀咬，满殿哗然。护又暗中授你更隐蔽的药理，哪些药扰神、哪些药藏迹，一一讲透。你立在霸身后垂眼含笑，袖中手指却攥得发白。",next:"die_4a"},
+  die_4a:{t:"say",bg:"garden",speaker:"die",mood:"sad",text:"（蝶垂着眼，指尖攥住袖角，声音低得几乎听不见）嬷嬷，我以前总哭，哭到没人当回事。",next:"die_4"},
+  die_4:{t:"say",bg:"garden",speaker:"hu",mood:"soft",text:"（护取出银针，先替她处理颈间腕间旧伤，动作轻缓，手上一顿，把药膏敷好，声音更低）此草慢损神智，彼花可催心疾。被人欺到头上，药碗未必不能端回去。郡主，怎么用，您自己掂量。",options:[
+    {text:"冷眼旁观他们自相残杀，待两败俱伤再补刀",next:"die_5"},
+    {text:"收下烈性药材，用最干净的方式一一料理",next:"die_5"},
+    {text:"靠在长姐羽翼下，把恨意先压回心底",next:"die_5"}]},
+  die_5:{t:"nar",bg:"garden",ch:"第三章 · 定局 · 蝶影清算",text:"争储之风愈烈，当年欺辱过你的王子，或死于私斗，或陷于构陷。花间只剩一只蝴蝶静静落过。你握紧袖中匕首，知道清算的时辰到了——温柔小白花的皮相之下，账一笔一笔，你记得清清楚楚。",next:"die_6"},
+  die_6:{t:"say",bg:"palace",speaker:"ba",mood:"soft",text:"（霸拂去你肩上花瓣，语气是难得的温和）妹妹，有我在，没人能再动你。可你要想清楚，藏在我羽翼之下，便不能再自己伸刀子。……那些人混账，我自会替你收拾，你不必脏了自己的手。",options:[
+    {text:"趁他们内斗害死一人后，寻到尸体迅速补刀",next:"end_die_a"},
+    {text:"借护教药理，隐秘料理余下仇人不留痕迹",next:"end_die_b"},
+    {text:"低头应下，靠长姐庇护，把恨意压得更深",next:"end_die_c"}]},
+  end_die_a:{t:"end",bg:"garden",text:"【结局 · 蝶影暗刺】\n你看着那些王子为争夺储位彼此攻讦、自相残害。其中一人死于私斗，你赶在人前寻到尸体，迅速补上最后一刀，再悄悄退开，花间只余一只蝴蝶。温柔小白花的皮相下，账一笔一笔，你记得清清楚楚。"},
+  end_die_b:{t:"end",bg:"garden",text:"【结局 · 药香藏刃】\n你借着护教的药理，一一料理当年欺辱过你的王子。手段隐蔽，验不出毒，查不到你头上。身上花香依旧，花蝶依旧绕身，可那樱桃小口里吐出的，早已不是柔弱的哀求。复仇之路，你走到了头也不回头。"},
+  end_die_c:{t:"end",bg:"palace",text:"【结局 · 长姐羽翼】\n你靠在霸身侧，做回那个与世无争的七公主。可心底那道疤没有愈合，只是被你按得更深。你明白护教你的药理并非只为自保，便把这些本事都收着，等哪一天长姐护不住你了，自己再握刀。"}
+ }
+},
+jian:{
+ start:"jian_1",
+ nodes:{
+  jian_1:{t:"nar",bg:"road",ch:"第一章 · 入局 · 小镇客栈",text:"山下小镇，铁剑负背。龙须高马尾随风，右嘴角那颗食禄痣沉静醒目。你带着虹下山闯荡，一路行侠仗义。镇口哭声传来，你按住剑柄，循声而去——客栈掌柜正哭诉被恶少勒索。你刚要出手，虹已经一拳把人砸翻在地，结果砸错了人。骨在旁看热闹不嫌事大，你抚额。",next:"jian_2"},
+  jian_2:{t:"say",bg:"road",speaker:"hong",mood:"plead",text:"（虹吐了吐舌头，慌忙赔笑）哥，我、我力气没收住……这位大侠，真对不住啊。",options:[
+    {text:"先赔礼认错，再顺藤摸瓜查明真正的恶少",next:"jian_3"},
+    {text:"把欺压百姓的真凶扭送官府，按规矩来",next:"jian_3"},
+    {text:"追上凑热闹的骨，三人结伴把这事管到底",next:"jian_3"}]},
+  jian_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 权贵牵线",text:"顺着恶少往上查，线索竟牵出王府家奴。你把人押到官府，案卷层层上递，几位豪门大人先后派人来说情压案。你察觉这市井背后站着的，是你一柄铁剑未必劈得动的权贵。虹和骨却越闹越起劲。",next:"jian_4"},
+  jian_4:{t:"say",bg:"palace",speaker:"san",mood:"smile",text:"（伞闻报赶来，含笑打圆场）家奴失礼，本王自会管束。这位大侠初来乍到，不知城中水深浅，何必为几个泼皮坏了江湖和气？真要论公道，这城里的公道，可不是拳头能讲清的。",options:[
+    {text:"不接受私了，盯着这股权贵势力查到底",next:"jian_5"},
+    {text:"先保下虹与骨，避免两人卷入深仇",next:"jian_5"},
+    {text:"按规矩递状纸，相信官府能给百姓交代",next:"jian_5"}]},
+  jian_5:{t:"nar",bg:"road",ch:"第三章 · 定局 · 剑指不平",text:"说情的人越来越多，被勒索的掌柜却仍跪在镇口。你握剑的手稳如磐石——你下山本就是为打抱不平，危机察觉得再快，若退一步，寻常百姓便再无依靠。该为这口剑，做个了断了。",next:"jian_6"},
+  jian_6:{t:"say",bg:"road",speaker:"gu",mood:"smile",text:"（骨晃晃斗笠，率先走出几步）走，查那恶少背后的靠山！我最爱掀这种大人物的底。你俩一个出剑一个出力，我出主意，正好凑一桌。……你这脸色，不会是想认怂吧？",options:[
+    {text:"无奈摇头，却还是跟上这对活宝结伴而行",next:"end_jian_a"},
+    {text:"独自直面权贵，为寻常百姓把这口剑磨下去",next:"end_jian_b"},
+    {text:"拉着兄妹二人按规矩告官，一条路走到底",next:"end_jian_c"}]},
+  end_jian_a:{t:"end",bg:"road",text:"【结局 · 三人同行】\n误会解开，你、骨、虹结为同道。你行侠仗义，察觉危机最快；骨天马行空出主意；虹力气奇大兜底。江湖路远，你这一路再不是孤剑单影，只是总免不了要去把两个惹事的家伙从酒馆里捞出来。"},
+  end_jian_b:{t:"end",bg:"palace",text:"【结局 · 剑指权贵】\n一桩客栈勒索牵出王府家奴，你看清市井恶少背后站着的是哪一层权贵。你依旧按规矩办事，却不再天真地以为一纸官牒能压住所有不公。铁剑在背，你准备为寻常百姓，把这口剑一直磨下去。"},
+  end_jian_c:{t:"end",bg:"road",text:"【结局 · 江湖结伴】\n你嘴上嫌骨胡闹，心里却认了这个不打不相识的朋友。虹和他凑在一起就有一堆鬼点子，你每次黑脸抓人，抓着抓着连青楼伙计都跟你熟了。渐渐地，你自己也会跟着他们去喝一杯——侠客的江湖，原来也有热闹。"}
+ }
+},
+hong:{
+ start:"hong_1",
+ nodes:{
+  hong_1:{t:"nar",bg:"road",ch:"第一章 · 入局 · 山道结伴",text:"山道上，你用筷子半卷着天生卷发，木剑背在身后，犬牙露着，一路蹦蹦跳跳跟在哥哥剑身后。风把卷毛吹得乱糟糟，你却浑不在意，正琢磨今晚去哪座镇子凑热闹。刚下山那会儿你快冻死在寒冬里，是剑把你认作了妹妹。",next:"hong_2"},
+  hong_2:{t:"say",bg:"brothel",speaker:"self",mood:"plead",text:"（酒馆里，你和骨又闹着要去听曲。剑黑着脸推门进来抓人，青楼熟客探头跟他打招呼。你躲在骨身后探出脑袋）哥，就一杯！喝完我就回去练剑！……骨哥说那边新来个弹琵琶的，可好听了。",options:[
+    {text:"乖乖收声，跟哥哥回去练功",next:"hong_3"},
+    {text:"再赖一杯，鼓着腮帮讨价还价",next:"hong_3"},
+    {text:"拉骨凑一起，琢磨个教训镇上恶霸的新点子",next:"hong_3"}]},
+  hong_3:{t:"nar",bg:"road",ch:"第二章 · 波澜 · 好运与护短",text:"你们一行人在镇上落脚，你凭着一身怪力和离谱的运气，几次莫名其妙躲过危机：横梁塌了你正好躲开，恶犬扑来被你一胳膊扫开。只是有人酒后拿话编排你哥哥剑，你当场就翻了脸——骂谁都可以，骂你哥，会死得很惨。",next:"hong_4"},
+  hong_4:{t:"say",bg:"road",speaker:"jian",mood:"soft",text:"（剑按住你要冲出去的肩膀，眉头微皱）虹，够了。你力气大，真动手要出人命。受两句闲言不碍事，别为我惹上不能收场的仇家。……你护着我，我都知道，可你也得顾着自己。",options:[
+    {text:"咽下火气，听哥哥的话收手",next:"hong_5"},
+    {text:"暗地记下那人，找机会替哥哥出口气",next:"hong_5"},
+    {text:"拽上骨，两个人一起想个不伤人的教训法子",next:"hong_5"}]},
+  hong_5:{t:"nar",bg:"road",ch:"第三章 · 定局 · 体术担当",text:"镇上恶霸又来欺压摊贩，这一回再躲不开。剑术你只是平平，可真到搏命，你一双拳头比木剑还管用。幸运值再高，也不能总靠躲；你攥紧木剑，准备站到哥哥身边，把这恶徒拦下来。",next:"hong_6"},
+  hong_6:{t:"say",bg:"road",speaker:"gu",mood:"smile",text:"（骨凑过来压低声音）我有个主意：咱们先扮作被欺负的客商，引恶霸上门，你再一板子把他拍翻。保证他丢人丢到姥姥家。怎么样，敢不敢跟我配合？",options:[
+    {text:"兴奋摩拳擦掌，等天黑就动手",next:"end_hong_a"},
+    {text:"乖乖练体术与剑，跟哥哥踏踏实实行走江湖",next:"end_hong_b"},
+    {text:"被哥哥拎回去，路上还回头跟骨挥手约下次",next:"end_hong_c"}]},
+  end_hong_a:{t:"end",bg:"road",text:"【结局 · 鬼搭档】\n你和骨一拍即合，教训恶霸的点子一个接一个。剑每次跟在后面收拾残局，从无奈到习惯。你体术强横，力气奇大，浑不把风险放在眼里；所幸命好，次次化险为夷。江湖这碗饭，你吃得热热闹闹。"},
+  end_hong_b:{t:"end",bg:"road",text:"【结局 · 兄妹同行】\n你跟回哥哥身边，老老实实练体术与剑。你剑术一般，力气却大得惊人，真到搏命时一双手比木剑还管用。你最在乎哥哥，谁若骂剑一句，你会让对方死得很惨。这一路兄妹相依，江湖再冷你也不怕。"},
+  end_hong_c:{t:"end",bg:"road",text:"【结局 · 幸运小侠】\n你赖不掉那杯酒，被哥哥拎回客栈，却一路笑嘻嘻。你幸运值高得离谱，好几次莫名其妙躲过危机，自己都没当回事。想法满天飞，鬼点子一箩筐，偶尔伪善一下哄人开心，日子过得热闹又自在。"}
+ }
+},
+ji:{
+ start:"ji_1",
+ nodes:{
+  ji_1:{t:"nar",bg:"armory",ch:"第一章 · 入局 · 兵库卷宗",text:"兵库之内，卷宗堆积如山。你白头微垂，官帽端正，一页页翻查近期调兵记录，三眼微白的目光扫过每一处细节。军中戒律严明，你掌握着朝堂一半兵权——可这兵权，近来已被人忌惮。",next:"ji_2"},
+  ji_2:{t:"say",bg:"armory",speaker:"self",mood:"cold",text:"（心腹密报转呈到你案前：王上已在暗中裁抑你的职权，拟将你调离京畿，卸下部分兵权。你放下卷宗，指尖在案上轻轻一点，神色沉肃）臣已察觉。陛下忌惮臣掌兵多年，这一刀，迟早要落下来。",options:[
+    {text:"整理可行对策，主动上交部分兵权避祸，再图后举",next:"ji_3"},
+    {text:"连夜密会长公主霸，商议结盟共抗打压",next:"ji_3"},
+    {text:"先严查身边泄密者，看清是谁在王上面前参你",next:"ji_3"}]},
+  ji_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 兵权动摇",text:"打压步步升级。军中几位旧部被轮番问询，粮草军械的调度也开始绕开你的手。你一笔笔记下每一处裁抑言辞与调兵记录，卷宗越积越厚。王上既已动了疑心，仅凭辩解无用，必须拿出能自保、也能站队的章程。",next:"ji_4"},
+  ji_4:{t:"say",bg:"palace",speaker:"ba",mood:"cold",text:"（霸在书房见你，长剑在侧，开门见山）先生掌兵多年，王上既已忌惮你，你我便是一条船上的人。我要的是稳妥的章程，先生给我对策，其余的不必多言。朝中兵权如何交接，你拟个法子出来。",options:[
+    {text:"呈上兵权与人事部署，正式归入帝姬一党",next:"ji_5"},
+    {text:"以退为进，先交外围兵权保住核心部曲",next:"ji_5"},
+    {text:"一边清内鬼，一边把兵防日志记成铁证",next:"ji_5"}]},
+  ji_5:{t:"nar",bg:"armory",ch:"第三章 · 定局 · 卷宗为证",text:"朝堂摊牌在即。你治军严苛多年，军纪如铁，麾下只认卷宗与规矩。暗处的探子尚未擒住，可你留下的一道道记录，已经先一步成了对方的把柄。这一回，你要在王上与帝姬之间，落下自己的注。",next:"ji_6"},
+  ji_6:{t:"say",bg:"armory",speaker:"ba",mood:"calm",text:"（霸翻完你呈来的章程，抬眼）先生的条理，我信得过。王上那边若要动你，我这边自会接应。先生只需要告诉我：军中到底有多少人，能在关键时刻听调。",options:[
+    {text:"交出部分兵权明哲保身，待帝姬起势再归位",next:"end_ji_a"},
+    {text:"认定帝姬有帝王作风，全力为她掌兵护航",next:"end_ji_b"},
+    {text:"凭卷宗铁证自辩，保住兵权与军中威信",next:"end_ji_c"}]},
+  end_ji_a:{t:"end",bg:"armory",text:"【结局 · 以退为进】\n你交出部分兵权，表面收敛锋芒，实则保住了核心部曲。卷宗一笔笔记着，军中规矩一寸未松。王上抓不到你的把柄，你却在等一个时机——待帝姬霸储位既定，这朝中兵权，自会重新落回你手里。"},
+  end_ji_b:{t:"end",bg:"palace",text:"【结局 · 帝姬臂膀】\n你认定霸有帝王作风，正式站入她的阵营。你把兵防章程、人事部署一一呈上，只为她提供可行对策，从不在情绪上多费口舌。王上的打压步步紧逼，你与霸一内一外，准备在朝堂上正面接招。"},
+  end_ji_c:{t:"end",bg:"armory",text:"【结局 · 卷宗为证】\n你一边清查泄密内鬼，一边把每一道调兵记录、每一次裁抑言辞都记入卷宗，留作日后呈堂凭据。你治军严苛，军纪如铁，最看重细节；暗处的刺客虽未擒住，可你留下的铁证，已经先一步成了对方的把柄。"}
+ }
+},
+hu:{
+ start:"hu_1",
+ nodes:{
+  hu_1:{t:"nar",bg:"garden",ch:"第一章 · 入局 · 药圃夜访",text:"太医院药圃，草木清香。你眼澄如秋水，秋波宛转，正清点今日新采的药草：案头一侧是成药，另一侧却摆着几味不常见的烈性药材。制药与制毒，在你手中本就是一双手的两面。入夜，院门被轻轻叩响。你开门引蝶入座，为她把脉，放下腕子后递上一盏安神汤。",next:"hu_2"},
+  hu_2:{t:"say",bg:"garden",speaker:"die",mood:"sad",text:"（蝶眼尾微红，指尖攥着袖角）护嬷嬷，今日又有人给我气受了。……我幼时受委屈只会哭，哭到后来，没人当回事。",options:[
+    {text:"柔声劝慰，先教她辨清常见药理与药性",next:"hu_3"},
+    {text:"暗示她：药可救人，亦可自保，复仇并非只能靠哭",next:"hu_3"},
+    {text:"先替她处理身上旧伤，把话留到明日再说",next:"hu_3"}]},
+  hu_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 药草与暗涌",text:"宫中近日药材账目被人动了手脚，几味疗伤珍品迟迟不到库。你周旋于太医院与各宫之间，一边配药救人，一边留意蝶的举动。她按你教的药理，开始悄悄辨认哪些草能扰神、哪些花可藏迹。你心里清楚，这孩子的隐忍底下，压着一股劲。",next:"hu_4"},
+  hu_4:{t:"say",bg:"garden",speaker:"die",mood:"soft",text:"（蝶捧着药盏，睫毛轻颤，一一记下药草名色，抬头时眼里柔弱底下多了一丝清明）嬷嬷，这些我都记住了。……从前我只盼着有人替我出头，如今想想，自己手里若有药，或许不必再看别人脸色。",options:[
+    {text:"含笑点头，明白她不再只是当年那个哭包",next:"hu_5"},
+    {text:"再推一包烈性药材，把用法与退路一并讲清",next:"hu_5"},
+    {text:"留她在偏殿歇下，旧伤未好前不谈朝事",next:"hu_5"}]},
+  hu_5:{t:"nar",bg:"garden",ch:"第三章 · 定局 · 仁心与暗刃",text:"几位王子接连出事，太医院往来探问的人络绎不绝。你配的救人药方摆在明处，制毒的本事藏在袖底。蝶站在你身边，等你一句准话：这一步，你是教她自保，还是由着她报复。",next:"hu_6"},
+  hu_6:{t:"say",bg:"garden",speaker:"die",mood:"sad",text:"（蝶低声开口，袖中匕首若隐若现）嬷嬷，您教我药理，是盼我做个好人，还是……也知道我总有一天要用到这些？我不想再任人欺负了。",options:[
+    {text:"只教救人本事，做她乱世里的一处温柔退路",next:"end_hu_a"},
+    {text:"把烈性药材用法一一暗示，暗助她完成复仇",next:"end_hu_b"},
+    {text:"先治伤后谈心，慰问加行动，一步步慢慢开导",next:"end_hu_c"}]},
+  end_hu_a:{t:"end",bg:"garden",text:"【结局 · 杏林护花】\n你把药理一点一点教给蝶，既是救人的本事，也是自保的底气。太医院里你对谁都温柔体贴，乐于助人；药圃深处，你只对这七公主另眼相看。她不再是当年的哭包，你看着她长大，也替她把后路铺得稳妥。"},
+  end_hu_b:{t:"end",bg:"garden",text:"【结局 · 药毒两明】\n你心知蝶要复仇，便把烈性药材的用法一一暗示给她。你医术高明，制毒亦是高手，从不劝她忍，也不拦她报。只在每一味药后补上一句退路。深宫之中，医者救人，你却亲手给了那朵小白花一把藏在花香里的刀。"},
+  end_hu_c:{t:"end",bg:"garden",text:"【结局 · 温言疗心】\n你先治伤，后谈心，凡事留三分余地。蝶的委屈你感同身受，一句慰问加上亲手敷药，比空泛的宽慰更让她安心。太医院的日子依旧如常，采药、配药、研制新药；只在深夜药圃，你会多备一份安神汤，留给那个常来的小姑娘。"}
+ }
+},
+chi:{
+ start:"chi_1",
+ nodes:{
+  chi_1:{t:"nar",bg:"coast",ch:"第一章 · 入局 · 海防城楼",text:"海防城楼，海风猎猎。你眉眼上挑，折扇收拢在手，俯视城下稽查队列。提艾海防总部由你统领多年，及笄之年便破格上任——这港口进出的每一条船，都逃不过你的眼。半点岔子，你都不肯放过。",next:"chi_2"},
+  chi_2:{t:"say",bg:"coast",speaker:"self",mood:"angry",text:"（下属快步登城禀报：一支商船私藏兵器，押运名册指向安谧某王党。折扇在你掌心一合，你冷笑一声）夹带军械过我海防，好大的胆子。查，人赃并获，一条船都不许放出去。",options:[
+    {text:"当场扣船拿人，稽查到底，绝不放行",next:"chi_3"},
+    {text:"先上报朝堂，顺藤摸瓜查出背后主使",next:"chi_3"},
+    {text:"暗地把消息递一份给长公主霸，投桃报李",next:"chi_3"}]},
+  chi_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 说情与暗流",text:"扣下的商船牵出朝中王党，几名说情的人先后登城，或软语疏通，或暗示海防位置不保。你疑心病重，记仇更深，每一句求情都记下。军械背后是哪一国、哪一党，你要的是证据，不是情面。",next:"chi_4"},
+  chi_4:{t:"say",bg:"palace",speaker:"self",mood:"calm",text:"（密信辗转送到霸手中。你借着海防之便，把安谧王党私运军械的线索递了过去。霸回赠一句：“总司做事，我信得过。”同为女子，你最欣赏她这种干脆利落的行事作风。信末只问：海防这道关，能替她守到几时。",options:[
+    {text:"压住案卷只拿爪牙，不碰朝堂上层",next:"chi_5"},
+    {text:"继续彻查到底，把主使一并揪出来",next:"chi_5"},
+    {text:"正式与帝姬一党暗通声气，互通消息",next:"chi_5"}]},
+  chi_5:{t:"nar",bg:"coast",ch:"第三章 · 定局 · 铁面关卡",text:"海风再起，又一支船队待查。王党与安谧帝姬两方都在等你的态度。你折扇一展，眼底没半分犹疑——海防规矩是你的底线，而赏识归赏识，站队也需算清利弊。这道关卡，你要亲自守定。",next:"chi_6"},
+  chi_6:{t:"say",bg:"coast",speaker:"self",mood:"angry",text:"（你独立城楼，对着麾下海防军朗声开口）海防稽查，一丝一毫不许漏。今日谁若在我眼皮底下夹带私货，不论背后是谁，先扣船拿人，再谈其余。……诸位听明白了么？",options:[
+    {text:"当场扣船人赃并获，走私者无一漏网",next:"end_chi_a"},
+    {text:"查清军械牵连，压下案卷留待日后清算",next:"end_chi_b"},
+    {text:"暗地归向霸党，海防成为帝姬境外臂膀",next:"end_chi_c"}]},
+  end_chi_a:{t:"end",bg:"coast",text:"【结局 · 铁面海防】\n你当场扣船，人赃并获，私运军械者无一漏网。海防稽查的规矩在你手中寸步不让，疑心病重，记仇也深，港口上下无人敢在你面前耍花样。你所守的这道海防线，成了两国博弈最硬的一道关卡。"},
+  end_chi_b:{t:"end",bg:"coast",text:"【结局 · 探而不发】\n你查清军械背后的朝堂牵连，却压下案卷只拿爪牙。腹黑记仇是你的本色，你知道真到上层，牵一发而动全身。先把人证物证记牢，留待日后储位落定时，再一并算总账。"},
+  end_chi_c:{t:"end",bg:"coast",text:"【结局 · 站队帝姬】\n你暗地归向霸一党，海防成了帝姬在境外的一道臂膀。你欣赏她行事果断，也愿为她盯住安谧诸王在外勾结的蛛丝马迹。折扇开合之间，你已在两国储局中，站定了自己的位置。"}
+ }
+},
+san:{
+ start:"san_1",
+ nodes:{
+  san_1:{t:"nar",bg:"palace",ch:"第一章 · 入局 · 王府回廊",text:"王府回廊，你撑着一把油纸伞缓步而行。路过的王兄王姐一一含笑行礼，眉间福痣温润。人人都说十七王爷闲散和善，与谁都处得来；只有书房里摊开的势力图，知道你藏在伞下的，是怎样一副城府。谋士旗在书房为你摊开布局图，烛火映着各派党羽圈注，你指尖轻敲伞柄，听他分析：霸掌眼线，机握兵权，尺镇海防；其余诸王各有盘算。",next:"san_2"},
+  san_2:{t:"say",bg:"palace",speaker:"qi",mood:"calm",text:"（谋士旗在书房摊开布局图，烛火映着各派党羽圈注）王爷，这局棋，您打算何时落子？",options:[
+    {text:"继续藏拙，韬光养晦，暗中观察各派动作",next:"san_3"},
+    {text:"主动结交机、尺等军方重臣，扩张实力",next:"san_3"},
+    {text:"出手照拂受欺的郡主蝶，收拢宗室人心",next:"san_3"}]},
+  san_3:{t:"nar",bg:"palace",ch:"第二章 · 波澜 · 伞下锋芒",text:"你依旧笑语逢人，六艺功底却在几次不经意间显露端倪，朝中开始有人重新打量这位十七王爷。旗替你周旋人脉，你记性极好，谁帮过你、谁轻慢过你，都记得清清楚楚。你设宴结交机，席间言辞往来，你察觉这位掌兵丞相心向霸党，未必肯为你所用。表面越闲散，底下织的网越密。",next:"san_4"},
+  san_4:{t:"say",bg:"armory",speaker:"ji",mood:"cold",text:"（机白头微垂，不卑不亢）王爷礼遇，臣心领了。只是兵权之事，臣只认能定安谧大局的人，不敢轻易站队。",options:[
+    {text:"不勉强，转为迂回结交机麾下中层军官",next:"san_5"},
+    {text:"继续隐藏实力，只做温和闲散的十七王爷",next:"san_5"},
+    {text:"借照拂蝶之名，把旁支宗室拉到自己身边",next:"san_5"}]},
+  san_5:{t:"nar",bg:"garden",ch:"第三章 · 定局 · 宗室人心",text:"储位之争愈发明目张胆，你的人脉与声名都已悄悄成形。伞不离手，笑意不改，可朝堂上下渐渐有人意识到，这位最小的王子或许并不像看上去那般无害。伞柄在掌中，剑随时可以拔出来。",next:"san_6"},
+  san_6:{t:"say",bg:"garden",speaker:"self",mood:"soft",text:"（蝶被几位王子当众嘲弄，你适时上前撑伞隔开，温声解围。雾眉垂着的七公主屈膝道谢，你看见她袖中微鼓，却只当作没看见。）七妹妹别怕，有本王在，他们不敢太过放肆。",options:[
+    {text:"继续藏拙，等一个撑伞而出的时机",next:"end_san_a"},
+    {text:"缓结军中人心，人情一点一点做在底层",next:"end_san_b"},
+    {text:"善待旁支，把宗室人心拢到自己门下",next:"end_san_c"}]},
+  end_san_a:{t:"end",bg:"palace",text:"【结局 · 伞下潜龙】\n你依旧做那个与世无争的十七王爷，伞不离手，笑语逢人。实力深藏不露，布局全交给旗去执行。朝中上下还当你是闲散公子，只有书房那卷势力图，一天天被你圈满。争储之心，你压在伞柄之下，等一个撑伞而出的时机。"},
+  end_san_b:{t:"end",bg:"armory",text:"【结局 · 缓结兵权】\n机不肯归附，你便退而结纳中层军官，把人情一点一点做在军中。你记性极好，谁帮过你、谁辱过你，都记得清清楚楚。表面和气，暗中把人脉织成一张网，只待时机成熟，伞柄拔出便是长剑。"},
+  end_san_c:{t:"end",bg:"garden",text:"【结局 · 宗室人心】\n你照拂蝶，善待旁支，博来宽厚仁善的名声。诸王王姐都觉得十七弟可靠，却无人察觉你城府之深。蝶的隐忍你看在眼里，不点破，只把这份善缘留作日后宗室推举时的一笔人情。储位之路，你走得温和，也走得沉稳。"}
+ }
+},
+zuan:{
+ start:"zuan_1",
+ nodes:{
+  zuan_1:{t:"nar",bg:"armory",ch:"第一章 · 入局 · 城南剑铺",text:"城南剑铺，炉火未熄，锤声余韵尚在。你右脸两道交叉刀疤被半边刘海遮住，正低头磨剑，沉默得像一块铁。铺中刀剑陈列，没人知道这间剑铺，是安谧城中最隐蔽的提艾刺探之所。",next:"zuan_2"},
+  zuan_2:{t:"say",bg:"armory",speaker:"chui",mood:"calm",text:"（花魁锤从暗门入内，琵琶横抱，低声递来一份名单）今夜目标：弹劾兵部那位御史。老规矩，干净利落。……对了，铺门外还摸进来一个探子，是你自己处理，还是我引开？",options:[
+    {text:"不动声色先灭口探子，一剑封喉，不留痕迹",next:"zuan_3"},
+    {text:"先与锤交换情报，核对名单后再动手",next:"zuan_3"},
+    {text:"推说剑未磨好，把今夜任务暂缓一夜",next:"zuan_3"}]},
+  zuan_3:{t:"nar",bg:"brothel",ch:"第二章 · 波澜 · 暗线接头",text:"接连几夜，刺杀与接头在剑铺与画舫之间往返。来探底的探子被你一一识破除掉，锤在风月场中替你传回朝堂消息。你独来独往，话少而一针见血，无意义的事最讨厌做。两方势力都在借你这把暗刃，你却谁的情面都不欠。锤随口调侃，你只冷淡点头。",next:"zuan_4"},
+  zuan_4:{t:"say",bg:"brothel",speaker:"chui",mood:"smile",text:"（锤拨了个琵琶音，与你逐条核对情报往来，桃花眼扫过你刀疤，随口调侃）那位质子画近来在安谧拉拢人心，上头的意思，往后咱们两个，或可替她铺路。你怎么看？",options:[
+    {text:"确认情报无误，独自执行今夜刺杀",next:"zuan_5"},
+    {text:"应下日后效命质子画，暗线相护",next:"zuan_5"},
+    {text:"暂缓接头，先把眼前目标料理干净",next:"zuan_5"}]},
+  zuan_5:{t:"nar",bg:"armory",ch:"第三章 · 定局 · 一剑封喉",text:"最终的目标已在掌握之中，剑铺炉火映着刃口寒光。你能动手绝不动口，出手便是必杀。同国的锤是你唯一交换情报的联络人，这安谧城中，你像一柄藏在剑铺里的暗刃，指向谁，谁便无声无息地倒下。",next:"zuan_6"},
+  zuan_6:{t:"say",bg:"armory",speaker:"self",mood:"cold",text:"（你把最后一剑磨利，抬眼看向暗门方向，声音极低）名单核对无误，今夜动手。多余的话不必说，明日铺里照常打铁，谁也别看出破绽。",options:[
+    {text:"探子与目标先后伏诛，剑铺查不出痕迹",next:"end_zuan_a"},
+    {text:"与锤核对情报后分头行动，一同效命画",next:"end_zuan_b"},
+    {text:"嫌准备不足推迟任务，闭门磨剑再伺机",next:"end_zuan_c"}]},
+  end_zuan_a:{t:"end",bg:"armory",text:"【结局 · 一剑封喉】\n探子与目标先后伏诛，剑铺上下查不出半点痕迹。你武功高强，能动手绝不动口，独来独往，话少而一针见血。同国的锤是你唯一交换情报的联络人；这安谧城中，你像一柄藏在剑铺里的暗刃，指向谁，谁便无声无息地倒下去。"},
+  end_zuan_b:{t:"end",bg:"brothel",text:"【结局 · 暗线相护】\n你与锤核对情报后分头行动，今夜任务圆满。两人后来一同效命质子画，借她在安谧的身份铺开情报网。你依旧寡言，她依旧伶牙俐齿；剑铺与画舫之间，一条隐蔽的暗线，替画传回一桩桩朝堂消息。"},
+  end_zuan_c:{t:"end",bg:"armory",text:"【结局 · 匠人底线】\n你推迟任务，只因为剑未磨利、准备不足。讨厌做无意义的事，是你的规矩；刺杀亦不例外。你闭门磨剑，把该传的情报留到次日。刺客的身份藏得极深，而这柄尚未出鞘的剑，比任何人都更有耐心。"}
+ }
+},
+hua:{
+ start:"hua_1",
+ nodes:{
+  hua_1:{t:"nar",bg:"palace",ch:"第一章 · 入局 · 质子府",text:"安谧质子府，画笔横在案上，右眼下苦痣沉静。你女扮男装，望着窗外的安谧宫墙，想起提艾宫里那个总护着你的墨哥哥。身为交换质子，你表面安分，心底却一直盘算：如何在异国积蓄势力，扶摇直上。你握紧那支拔出来便是匕首的画笔，指节微微发白。",next:"hua_2"},
+  hua_2:{t:"say",bg:"palace",speaker:"zuan",mood:"calm",text:"（钻与锤暗入府中，带来提艾朝堂消息：太子墨正在集结边军，储位之争即将撕破脸）城里风要变了，世子在这边，可有打算？",options:[
+    {text:"借钻、锤两人，在安谧发展自己的情报网",next:"hua_3"},
+    {text:"联络安谧朝中势力，求取官职封地为根基",next:"hua_3"},
+    {text:"修书一封，试探墨是否还记得你这个“妹妹”",next:"hua_3"}]},
+  hua_3:{t:"nar",bg:"armory",ch:"第二章 · 波澜 · 暗织势力",text:"你借着质子身份在安谧周旋，接头三人替你挑出可用的暗探名册。画笔圈注之处，一张属于你自己的情报网慢慢成形。夜深时你独坐府中，想起身世真相：你并非王上亲子，而是王妃与侍卫所生。这层秘密，是你的软肋，也是你不甘屈居人下的根由。你以质子身份赴王府宴，垂眸恭谨，只委婉求一处闲职封地，把野心藏在世子皮囊之下。",next:"hua_4"},
+  hua_4:{t:"say",bg:"palace",speaker:"san",mood:"smile",text:"（伞含笑与你周旋，言语间试探你在安谧所求）世子远来为质，若有什么缺用，尽管开口。安谧虽不比提艾，总不会慢待了客人。",options:[
+    {text:"借着封地之名，暗置自己人手",next:"hua_5"},
+    {text:"收下名册，着手编织自己的情报脉络",next:"hua_5"},
+    {text:"放下家书，明白不能再等墨庇护",next:"hua_5"}]},
+  hua_5:{t:"nar",bg:"palace",ch:"第三章 · 定局 · 争位之心",text:"提艾内乱将起，墨逼宫在即。你在安谧已悄悄攒下第一块立足之地，情报与人手初成。望着北方故国的方向，你心里那点念头再压不住：这王位，凭什么只能是墨的？你不是他亲妹，也不必一辈子做他的影子。送往提艾的家书辗转到墨手中，你在信中只叙兄妹旧情，不提朝事。他早知你并非亲妹，这层兄妹情，他看得比你透。",next:"hua_6"},
+  hua_6:{t:"say",bg:"palace",speaker:"mo",mood:"cold",text:"（墨看完家书，虎牙一露，对左右淡淡道）她在安谧，安分守己就好。",options:[
+    {text:"靠钻锤织网，自立耳目，目标地位最高之人",next:"end_hua_a"},
+    {text:"讨一处封地闲职，暗置人手等待回国时机",next:"end_hua_b"},
+    {text:"看清兄妹陌路，不再倚靠任何人庇护",next:"end_hua_c"}]},
+  end_hua_a:{t:"end",bg:"palace",text:"【结局 · 质子暗网】\n你借钻、锤二人织起自己的情报网，在安谧朝堂与市井之间安插耳目。那支藏匕首的画笔既是武器，也是标记。你一步步积蓄势力，目标早已不止活下去——你要成为地位最高的人，哪怕夺位的对手，是名义上的亲兄长。"},
+  end_hua_b:{t:"end",bg:"palace",text:"【结局 · 封地潜龙】\n你在安谧讨得一处闲职封地，看似安分，实则把人手暗置其中。女扮男装的世子皮囊之下，你心思不单纯，忍得下委屈，也等得起时机。你在异国为自己挣下第一块立足之地，只等提艾内乱，便带着势力回都城去。"},
+  end_hua_c:{t:"end",bg:"palace",text:"【结局 · 兄妹陌路】\n墨的回信客气而疏远，你这才明白，他早就查清了身世底细。你并非王上亲子，而是王妃与侍卫所生；与墨的兄妹情，从一开始就掺着假。你收起家信，眼神由柔转冷——这王位，你要自己争，谁的庇护都不必再靠。"}
+ }
+},
+mo:{
+ start:"mo_1",
+ nodes:{
+  mo_1:{t:"nar",bg:"east",ch:"第一章 · 入局 · 东宫佩剑",text:"东宫之内，佩剑横陈。剑眉星目，狐眼虎牙，你倚在案前听属下回禀禁军与边军布防。妹妹画远在安谧为质，朝中无人再能牵制你。你行事风流无章法，暗里却步步为营，夺权之心已到顶峰。",next:"mo_2"},
+  mo_2:{t:"say",bg:"east",speaker:"self",mood:"cold",text:"（国师法被请入殿中。你按剑起身，开门见山）国师大人，孤这太子之位，需大人一场祭祷定天命。朝中谁站哪边，大人心里有数。孤只问一句：这做法，你应是不应？",options:[
+    {text:"以兵威压人，逼法当场站队自己",next:"mo_3"},
+    {text:"不逼法，先暗度陈仓，调动边军就位",next:"mo_3"},
+    {text:"先派人盯紧安谧质子画，探她动向",next:"mo_3"}]},
+  mo_3:{t:"nar",bg:"east",ch:"第二章 · 波澜 · 暗度陈仓",text:"你表面依旧饮酒听曲、逍遥风流，城防宫门的钥匙却在手中逐一配好。边军调动密令一封封发出，朝中君臣还当太子不成器。你更早一步查到，画并非你亲妹；这位远在安谧的“妹妹”，迟早会成回头冲你来的变数。",next:"mo_4"},
+  mo_4:{t:"say",bg:"east",speaker:"self",mood:"smile",text:"（法白发垂落，沉默良久，终是垂下眼帘。你拊掌而笑，虎牙明露。殿外甲士环列。）大人明白事理，最好不过。民心威望既已背书于孤，储位便稳了一半。……孤还要提醒大人一句，日后朝堂上，休要站错了边。",options:[
+    {text:"得了国师，转头部署逼宫兵力",next:"mo_5"},
+    {text:"继续佯作纨绔，把边军与禁军逐部收拢",next:"mo_5"},
+    {text:"提前布局，准备日后把画一并擒下",next:"mo_5"}]},
+  mo_5:{t:"nar",bg:"east",ch:"第三章 · 定局 · 逼宫在即",text:"边军合围，宫门将变，你手中的剑已出鞘半截。弑父称王的念头压了多年，如今万事俱备。你也早已为画备好罗网——她在安谧攒下的势力，若敢回都，便让她自投罗网。储位与王位，你都要。",next:"mo_6"},
+  mo_6:{t:"say",bg:"east",speaker:"self",mood:"cold",text:"（你独立殿中，按剑望向王城方向，狐眼眯起，笑意风流却冷）天下人都当孤是个纨绔太子。等城门打开那日，他们才知道，这提艾的江山，早该换个主人了。",options:[
+    {text:"借国师背书祭祷定储，准备登储称王",next:"end_mo_a"},
+    {text:"佯作逍遥，待宫门合围之日再亮手段",next:"end_mo_b"},
+    {text:"早备罗网，日后活捉回都的画并囚禁",next:"end_mo_c"}]},
+  end_mo_a:{t:"end",bg:"east",text:"【结局 · 储位在手】\n法被迫为你祭祷定储，民心与祭司背书尽归太子一党。你行事看似风流，暗里早已把朝堂军政摸清。储位已稳，下一步便是登上王座——你手握佩剑，等一个逼宫弑父的时机，把提艾江山彻底换在自己手里。"},
+  end_mo_b:{t:"end",bg:"east",text:"【结局 · 暗度陈仓】\n你一边佯作逍遥纨绔，一边把边军与禁军逐部收拢。朝中君臣被你的表象蒙蔽，城防却已悄然易手。野心滔天的太子，不急于一时露锋；等到宫门合围之日，再让所有人看清这位太子真正的手段。"},
+  end_mo_c:{t:"end",bg:"east",text:"【结局 · 早备罗网】\n你早已查到画并非亲妹，对她在安谧发展势力也早有提防。你一面逼宫夺权，一面为她预留了罗网。日后她带大军回都逼宫，会被早有准备的你当场活捉囚住——兄妹情分，在野心面前，本就一文不值。"}
+ }
+},
+chui:{
+ start:"chui_1",
+ nodes:{
+  chui_1:{t:"nar",bg:"brothel",ch:"第一章 · 入局 · 画舫琵琶",text:"安谧最热闹的画舫之上，琵琶横抱。桃花眼勾人，眉眼明艳，座下宾客散尽，你拨了个响弦。琴棋书画你样样皆能，无人知晓这位名动安谧的花魁，是潜入都城的提艾间谍刺客。琵琶头拔出，便是双刀。",next:"chui_2"},
+  chui_2:{t:"say",bg:"brothel",speaker:"self",mood:"smile",text:"（剑铺钻从暗处现身，沉默地递来一份名册。你瞟见他脸上刀疤，拨弦的手不停）名单我看了。今夜要传回提艾的消息，卷进琵琶夹层，还是另走水路？……对了，今天有没有呆呆的美男可消遣？",options:[
+    {text:"弹一曲助兴，用乐声掩护密信传递",next:"chui_3"},
+    {text:"直接把情报卷进琵琶夹层，速战速决",next:"chui_3"},
+    {text:"先打听有没有合心意的呆美男，再传情报",next:"chui_3"}]},
+  chui_3:{t:"nar",bg:"brothel",ch:"第二章 · 波澜 · 风月耳目",text:"画舫往来皆是你的耳目，席间各人身份口风，你一杯酒间记了个遍。刺杀探查之事与钻一明一暗配合，情报顺着琵琶夹层悄悄送回提艾。你爱呆呆的美男，消遣归消遣，差事归差事，两样你分得清楚。你把名册卷紧，琵琶藏双刀，情报藏琵琶，这套法子你们用了多年，从未失手。质子画的势力，也在这时与你们接上了线。",next:"chui_4"},
+  chui_4:{t:"say",bg:"armory",speaker:"zuan",mood:"cold",text:"（钻冷眼盯着，确认无误后点头）上头意思，往后你我效命质子画，借她在安谧的身份铺开路子。你这边风月场的消息，照常递过来。",options:[
+    {text:"曲毕散场，连夜核对情报清单",next:"chui_5"},
+    {text:"收下琵琶夹层，次日接头送回提艾",next:"chui_5"},
+    {text:"周旋席间，顺便套取人士口风",next:"chui_5"}]},
+  chui_5:{t:"nar",bg:"brothel",ch:"第三章 · 定局 · 弦上密信",text:"画舫灯笼一盏盏亮起，你怀抱琵琶坐在纱幔之后。安谧朝堂的风声源源不断经你流向提艾，钻在暗处替你兜底。时机将熟，你要借这座风月窝，为质子画回都铺好最后一段路。",next:"chui_6"},
+  chui_6:{t:"say",bg:"brothel",speaker:"self",mood:"smile",text:"（你指尖琵琶一转，弦音婉转。桃花眼含笑扫过席间，嘴上应付宾客，心里把各人来路记了个遍。）这满座的人，谁也不知道，一曲还没弹完，他们的话已经顺着琴弦，送到了该去的地方。",options:[
+    {text:"以乐声掩护，密信安全传回提艾",next:"end_chui_a"},
+    {text:"情报卷进琵琶，与钻接头滴水不漏",next:"end_chui_b"},
+    {text:"借周旋美男套口风，经营风月眼线",next:"end_chui_c"}]},
+  end_chui_a:{t:"end",bg:"brothel",text:"【结局 · 弦上密信】\n一曲琵琶掩住所有动静，密信安全传回提艾。你美艳善辩，口齿伶俐，画舫往来皆是你的耳目。后来你与钻一同效命质子画，借安谧城中情报替她铺路。花魁的身份是最好的掩饰，琵琶声里，藏着一条通往提艾王宫的暗线。"},
+  end_chui_b:{t:"end",bg:"armory",text:"【结局 · 双刀藏琵琶】\n情报稳妥送出，你与钻的接头滴水不漏。琵琶头拔出便是双刀，平时是名动都城的花魁，遇事是出手利落的刺客。你专司探查刺杀，与剑匠钻交换消息，两人一明一暗，在安谧织起一张提艾的情报网。"},
+  end_chui_c:{t:"end",bg:"brothel",text:"【结局 · 风月眼线】\n你借着周旋美男的由头，在席间听来不少朝中口风。喜欢呆美男是真，办情报也是真，两者你分得清楚。口舌伶俐，琴棋书画皆通，这座画舫便是你最得力的眼线窝；醉生梦死之间，安谧的风声源源不断流向提艾。"}
+ }
+}
+};
+
+/* ================= 运行时 ================= */
+const $ = s=>document.querySelector(s);
+const selectScreen=$("#selectScreen"), charGrid=$("#charGrid"),
+      bgEl=$("#bg"), chapterTag=$("#chapterTag"), npcSprite=$("#npcSprite"),
+      nameTag=$("#nameTag"), narration=$("#narration"), dialogBox=$("#dialogBox"),
+      selfAvatar=$("#selfAvatar"), dialogName=$("#dialogName"), dialogText=$("#dialogText"),
+      optionGroup=$("#optionGroup"), introOverlay=$("#introOverlay"),
+      introRole=$("#introRole"), introSprite=$("#introSprite"), introName=$("#introName"),
+      introMbti=$("#introMbti"), introTitle=$("#introTitle"), introDesc=$("#introDesc"),
+      musicBtn=$("#musicBtn"), voiceBtn=$("#voiceBtn"), backBtn=$("#backBtn");
+
+let player=null, curId=null, typingTimer=null, isTyping=false;
+let sentences=[], sentIdx=0, lineDone=false, curEl=null;
+let history=[];
+const introduced={};
+
+/* ===== 文案规范：国名、角色称谓加「」 ===== */
+const NATION=["安谧","提艾"];
+const NAMES=["瓶","旗","霸","骨","法","蝶","剑","虹","机","护","尺","伞","钻","画","墨","锤"];
+const TITLE_PAIRS=[
+  ["谋士","旗"],["行商","瓶"],["心腹","瓶"],["长公主","霸"],["帝姬","霸"],
+  ["国师","法"],["郡主","蝶"],["七公主","蝶"],["公主","蝶"],["剑匠","钻"],["世子","画"],
+  ["质子","画"],["太子","墨"],["花魁","锤"],["游侠","骨"],["丞相","机"],
+  ["院判","护"],["总司","尺"],["海防总司","尺"],["王爷","伞"],["剑客","剑"],["剑客","虹"],
+  ["兄长","剑"],["哥哥","剑"],["嬷嬷","护"],["法兄","法"],["五王子","骨"],["七妹","蝶"],
+  ["大夫","护"],["先生","旗"]
+];
+/* 普通词汇（非人名），先占位避免误包裹 */
+const COMMON_WORDS=["长剑","铁剑","木剑","佩剑","宝剑","剑柄","剑铺","剑匠","磨剑","握剑","出剑","一剑","剑指","剑横","剑按","剑负","剑拔","剑鞘","剑穗","剑锋","剑未","剑在","剑上","剑是","剑声","剑影","剑下","剑眉","画笔","画舫","画卷","画像","画作","画一","画在","画圈","画也","画中","画着","笔画","书画","谋划","筹划","刻画","办法","用法","做法","药法","秘法","功法","礼法","祭法","说法","笔法","章法","法度","方法","手法","药理","油纸伞","伞柄","撑伞","伞下","伞面","伞骨","护卫","相护","庇护","护着","护住","护院","护法","护你","护她","护下","护在","蝴蝶","花蝶","蝶影","蝶绕","蝶飞","蝶落","蝶身","蝶舞","锤声","铁锤","打铁","锤打","机会","机关","时机","心机","机缘","军机","机密","钻石","钻营","骨头","骨气","骨肉","尺寸","尺度","瓷瓶","花瓶","瓶中","旗帜","旌旗","霸道","霸业","笔墨","墨色","墨黑","墨砚"];
+function decorateText(t){
+  if(!t) return t;
+  let s=t, place=[];
+  const stash=(w)=>{ place.push(w); return "\u0000"+(place.length-1)+"\u0000"; };
+  COMMON_WORDS.forEach(w=>{ s=s.split(w).join(stash(w)); });
+  TITLE_PAIRS.forEach(([ti,nm])=>{ s=s.split(ti+nm).join(ti+"「"+nm+"」"); });
+  NATION.forEach(n=>{ s=s.split(n).join("「"+n+"」"); });
+  NAMES.forEach(n=>{
+    const re=new RegExp("(?<!「)"+n+"(?!」)","g");
+    s=s.replace(re,"「"+n+"」");
+  });
+  place.forEach((w,i)=>{ s=s.split("\u0000"+i+"\u0000").join(w); });
+  return s;
+}
+
+/* ===== 古风纯音乐（Web Audio 合成，按场景曲风） ===== */
+const MUSIC_SCENE={
+  palace:{scale:[261.63,293.66,329.63,392.00,440.00],tempo:1500,pad:110.0,melody:0.15,wave:"sine",padGain:0.05},
+  teahouse:{scale:[293.66,329.63,392.00,440.00,523.25],tempo:1150,pad:146.83,melody:0.13,wave:"triangle",padGain:0.04},
+  border:{scale:[220.00,261.63,293.66,329.63,392.00],tempo:1750,pad:98.0,melody:0.11,wave:"sine",padGain:0.05},
+  coast:{scale:[220.00,261.63,293.66,329.63,392.00],tempo:1600,pad:110.0,melody:0.11,wave:"sine",padGain:0.04},
+  temple:{scale:[329.63,392.00,440.00,523.25,587.33],tempo:1950,pad:164.81,melody:0.09,wave:"sine",padGain:0.04},
+  garden:{scale:[392.00,440.00,523.25,587.33,659.25],tempo:1250,pad:196.0,melody:0.11,wave:"triangle",padGain:0.035},
+  armory:{scale:[196.00,220.00,261.63,293.66,329.63],tempo:1850,pad:98.0,melody:0.09,wave:"sawtooth",padGain:0.028},
+  brothel:{scale:[261.63,329.63,392.00,440.00,523.25],tempo:1300,pad:130.81,melody:0.13,wave:"triangle",padGain:0.04},
+  road:{scale:[329.63,392.00,440.00,523.25,587.33],tempo:900,pad:164.81,melody:0.14,wave:"triangle",padGain:0.03},
+  east:{scale:[174.61,196.00,220.00,261.63,293.66],tempo:1700,pad:87.31,melody:0.08,wave:"sine",padGain:0.05}
+};
+const Music={
+  ctx:null,master:null,on:true,cur:MUSIC_SCENE.palace,padOsc:[],timer:null,
+  init(){
+    if(this.ctx) return;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    this.ctx=new AC();
+    this.master=this.ctx.createGain();
+    this.master.gain.value=0;
+    this.master.connect(this.ctx.destination);
+    this.startPad(); this.loop();
+  },
+  start(){ this.init(); this.ctx.resume(); this.master.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.master.gain.linearRampToValueAtTime(0.55,this.ctx.currentTime+1.2); this.on=true; },
+  toggle(){ if(!this.ctx){ this.start(); return; } this.on=!this.on;
+    this.master.gain.linearRampToValueAtTime(this.on?0.55:0.0001,this.ctx.currentTime+0.4); },
+  setScene(bg){ this.cur=MUSIC_SCENE[bg]||MUSIC_SCENE.palace;
+    if(this.padOsc[0]) this.padOsc[0].frequency.value=this.cur.pad;
+    if(this.padOsc[1]) this.padOsc[1].frequency.value=this.cur.pad*1.5; },
+  startPad(){ const s=this.cur;
+    const o1=this.ctx.createOscillator(),o2=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o1.type="sine";o1.frequency.value=s.pad; o2.type="sine";o2.frequency.value=s.pad*1.5;
+    g.gain.value=s.padGain; o1.connect(g);o2.connect(g);g.connect(this.master);
+    o1.start();o2.start(); this.padOsc=[o1,o2,g]; },
+  loop(){ const play=()=>{ if(this.on&&this.ctx){ const f=this.cur.scale[Math.floor(Math.random()*this.cur.scale.length)]; this.pluck(f); }
+    this.timer=setTimeout(play,this.cur.tempo*(0.7+Math.random()*0.8)); }; play(); },
+  pluck(f){ const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=this.cur.wave;o.frequency.value=f;
+    const t=this.ctx.currentTime;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(this.cur.melody,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+    o.connect(g);g.connect(this.master); o.start(t); o.stop(t+1.5); }
+};
+window.Music=Music;
+
+/* ===== 配音：旁白成年女音；男角青年男音、女角青年女音；按性格调语速音调 ===== */
+const VOICE_CFG={
+  /* 男 · 青年男音 */
+  qi:{gender:"male",rate:0.92,pitch:0.95},
+  gu:{gender:"male",rate:1.12,pitch:1.12},
+  fa:{gender:"male",rate:0.86,pitch:0.85},
+  jian:{gender:"male",rate:1.00,pitch:1.00},
+  ji:{gender:"male",rate:0.94,pitch:0.92},
+  san:{gender:"male",rate:0.95,pitch:1.04},
+  zuan:{gender:"male",rate:0.86,pitch:0.88},
+  mo:{gender:"male",rate:1.06,pitch:1.05},
+  /* 女 · 青年女音 */
+  ping:{gender:"female",rate:1.05,pitch:1.10},
+  ba:{gender:"female",rate:0.95,pitch:1.00},
+  die:{gender:"female",rate:0.90,pitch:1.15},
+  hong:{gender:"female",rate:1.16,pitch:1.20},
+  hu:{gender:"female",rate:0.92,pitch:1.08},
+  chi:{gender:"female",rate:1.00,pitch:1.00},
+  hua:{gender:"female",rate:0.92,pitch:0.98},
+  chui:{gender:"female",rate:1.00,pitch:1.18}
+};
+const NARRATOR_CFG={gender:"female",rate:0.95,pitch:1.00};
+
+const Voice={
+  on:true, voices:[],
+  init(){
+    if(!window.speechSynthesis) return;
+    this.voices=speechSynthesis.getVoices()||[];
+    speechSynthesis.onvoiceschanged=()=>{ this.voices=speechSynthesis.getVoices()||[]; };
+  },
+  pick(gender){
+    const pool=(this.voices||[]).filter(v=>/zh|cmn|Chinese/i.test(v.lang)).concat(this.voices||[]);
+    const maleRe=/男|male|yunxi|yunjian|yunyang|kangkang|yunfeng|yunye|yunlin|yuncheng|yunzhou|yunhao|yunshan/i;
+    const femaleRe=/女|female|xiao|yunxia|yunna|yunqin|yunwan|yunwen|xuanxuan|ruirui|mengmeng|shuang|yuyao|yuan/i;
+    if(gender==="male"){ return pool.find(v=>maleRe.test(v.name))||pool[0]; }
+    return pool.find(v=>femaleRe.test(v.name))||pool[0];
+  },
+  speak(text,cfg){
+    if(!this.on||!window.speechSynthesis||!text) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="zh-CN";
+    const v=this.pick(cfg.gender); if(v) u.voice=v;
+    u.rate=cfg.rate; u.pitch=cfg.pitch; u.volume=1;
+    speechSynthesis.speak(u);
+  },
+  stop(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+};
+Voice.init();
+
+function lineForSpeak(text){
+  if(!text) return "";
+  let t=text.replace(/「|」/g,"").replace(/[（(][^）)]*[）)]/g,"");
+  return t.replace(/\s+/g," ").trim();
+}
+
+charList.forEach(c=>{
+  const card=document.createElement("div");
+  card.className="char-card";
+  card.style.borderColor=c.color+"55";
+  card.innerHTML=`<img class="cimg" src="${IMG_AVATAR[c.id]}" alt="${c.name}">
+    <h3>${c.name}</h3><div class="mbti">${c.mbti}</div>`;
+  card.onclick=()=>startGame(c);
+  charGrid.appendChild(card);
+});
+
+function startGame(c){
+  player=c;
+  history=[];
+  selectScreen.style.display="none";
+  backBtn.style.display="flex";
+  selfAvatar.src=IMG_AVATAR[c.id];
+  Music.start();
+  Music.setScene(stories[c.id].nodes[stories[c.id].start].bg);
+  introduced[c.id]=true;
+  showIntro(c, true, ()=>{ curId=stories[c.id].start; runNode(); });
+}
+
+function setBg(bg){ if(BG[bg]) bgEl.style.backgroundImage=`url(${BG[bg]})`; Music.setScene(bg); }
+
+/* 角色登场介绍页 */
+function showIntro(c, isSelf, cb){
+  Voice.stop();
+  introRole.textContent=isSelf?"你 · 扮演":("登场 · "+decorateText(c.nation));
+  introSprite.src=IMG[c.id];
+  introName.textContent=c.name; introName.style.color=c.color;
+  introMbti.textContent=c.mbti;
+  introTitle.textContent=c.title;
+  introDesc.textContent=decorateText(c.intro);
+  introOverlay.classList.add("show");
+  const close=e=>{ e.stopPropagation(); introOverlay.removeEventListener("click",close); introOverlay.classList.remove("show"); cb&&cb(); };
+  introOverlay.addEventListener("click",close);
+}
+
+function clearStage(){
+  stopTyping();
+  Voice.stop();
+  optionGroup.classList.remove("show");
+  narration.classList.remove("show");
+  dialogBox.classList.remove("show");
+  npcSprite.classList.remove("show");
+  nameTag.classList.remove("show");
+  chapterTag.classList.remove("show");
+  selfAvatar.classList.remove("show");
+}
+
+function curNode(){ return stories[player.id].nodes[curId]; }
+
+// 长句拆分：按句末标点与换行切分，一句一框
+function splitSentences(text){
+  const out=[];
+  text.replace(/\r/g,"").split(/\n+/).forEach(block=>{
+    const parts=block.match(/[^。！？；…]+[。！？；…]*…?/g)||[block];
+    parts.forEach(p=>{ const s=p.trim(); if(s) out.push(s); });
+  });
+  return out.length?out:[text.trim()];
+}
+
+function runNode(){
+  clearStage();
+  const node=curNode();
+  if(!node) return;
+  if(node.bg) setBg(node.bg);
+  if(node.ch){ chapterTag.textContent=node.ch; chapterTag.classList.add("show"); }
+
+  sentences=splitSentences(decorateText(node.text));
+  sentIdx=0; lineDone=false;
+
+  if(node.t==="nar" || node.t==="end"){
+    narration.classList.add("show");
+    curEl=narration;
+    playSentence();
+    return;
+  }
+
+  // 对话节点：说话者立绘/头像/名字；NPC 首次登场先出介绍页
+  dialogBox.classList.add("show");
+  if(node.speaker!=="self"){
+    const sp=charList.find(c=>c.id===node.speaker);
+    if(sp && !introduced[sp.id]){
+      introduced[sp.id]=true;
+      showIntro(sp, false, ()=>{ setupSpeaker(node); curEl=dialogText; playSentence(); });
+      return;
+    }
+  }
+  setupSpeaker(node);
+  curEl=dialogText;
+  playSentence();
+}
+
+function setupSpeaker(node){
+  const mood=node.mood||"calm";
+  if(node.speaker==="self"){
+    selfAvatar.classList.add("show");
+    selfAvatar.src=IMG_AVATAR[player.id]; selfAvatar.dataset.mood=mood;
+    npcSprite.classList.remove("show"); npcSprite.removeAttribute("data-mood");
+    nameTag.classList.remove("show");
+    dialogName.textContent="你 · "+player.name+"（"+player.title+"）";
+    dialogName.style.color=player.color;
+    dialogBox.style.background=`linear-gradient(180deg, ${player.color}2e, rgba(15,14,20,0.8))`;
+    dialogBox.style.borderTopColor=player.color+"66";
+  }else{
+    const sp=charList.find(c=>c.id===node.speaker);
+    selfAvatar.classList.remove("show"); selfAvatar.removeAttribute("data-mood");
+    npcSprite.src=pickImg(sp.id,mood); npcSprite.dataset.mood=mood; npcSprite.classList.add("show");
+    nameTag.textContent=sp.name+" · "+sp.mbti; nameTag.style.color=sp.color;
+    nameTag.classList.add("show");
+    dialogName.textContent=sp.name+" · "+sp.title;
+    dialogName.style.color=sp.color;
+    dialogBox.style.background=`linear-gradient(180deg, ${sp.color}2e, rgba(15,14,20,0.8))`;
+    dialogBox.style.borderTopColor=sp.color+"66";
+  }
+}
+
+function playSentence(){
+  lineDone=false;
+  curEl.textContent="";
+  typeWrite(curEl, sentences[sentIdx], ()=>{ lineDone=true; });
+  speakCurrent();
+}
+
+function speakCurrent(){
+  const node=curNode(); if(!node) return;
+  const raw=sentences[sentIdx]||"";
+  if(node.t==="nar"||node.t==="end"){
+    Voice.speak(lineForSpeak(raw), NARRATOR_CFG);
+  }else{
+    const cfg=node.speaker==="self"
+      ? (VOICE_CFG[player.id]||NARRATOR_CFG)
+      : (VOICE_CFG[node.speaker]||NARRATOR_CFG);
+    Voice.speak(lineForSpeak(raw), cfg);
+  }
+}
+
+function afterNode(){
+  const node=curNode();
+  if(node.t==="end") showEndOptions();
+  else if(node.options) showOptions(node.options);
+  else if(node.next) go(node.next);
+}
+
+function typeWrite(el, fullText, cb){
+  isTyping=true; let i=0; el.textContent="";
+  function tick(){
+    if(i<fullText.length){ el.textContent+=fullText[i]; i++; typingTimer=setTimeout(tick,55); }
+    else{ isTyping=false; el.innerHTML+='<span class="cursor"></span>'; cb&&cb(); }
+  }
+  tick();
+}
+function stopTyping(){ clearTimeout(typingTimer); isTyping=false; }
+
+function showOptions(opts){
+  optionGroup.innerHTML="";
+  opts.forEach(opt=>{
+    const btn=document.createElement("button");
+    btn.className="option-btn"; btn.textContent=decorateText(opt.text);
+    btn.onclick=()=>go(opt.next);
+    optionGroup.appendChild(btn);
+  });
+  optionGroup.classList.add("show");
+}
+
+function go(id){
+  optionGroup.classList.remove("show");
+  if(curId) history.push(curId);
+  curId=id; runNode();
+}
+
+function exitToSelect(){
+  history=[]; player=null; curId=null;
+  clearStage();
+  selectScreen.style.display="block";
+  backBtn.style.display="none";
+}
+
+function goBack(){
+  introOverlay.classList.remove("show");
+  if(history.length){
+    curId=history.pop();
+    runNode();
+  }else{
+    exitToSelect();
+  }
+}
+
+backBtn.addEventListener("click", e=>{ e.stopPropagation(); goBack(); });
+
+function showEndOptions(){
+  optionGroup.innerHTML="";
+  const b1=document.createElement("button");
+  b1.className="option-btn"; b1.textContent="再探本线（回到第一章）";
+  b1.onclick=()=>{ optionGroup.classList.remove("show"); curId=stories[player.id].start; runNode(); };
+  const b2=document.createElement("button");
+  b2.className="option-btn"; b2.textContent="重新选择角色";
+  b2.onclick=()=>{ optionGroup.classList.remove("show"); exitToSelect(); };
+  optionGroup.appendChild(b1); optionGroup.appendChild(b2);
+  optionGroup.classList.add("show");
+}
+
+// 点击：打字中→打完当前句；句已完成→下一句；末句→后续
+$(".wrapper").addEventListener("click", e=>{
+  if(e.target.classList.contains("option-btn")) return;
+  if(isTyping){
+    stopTyping();
+    curEl.textContent=sentences[sentIdx];
+    curEl.innerHTML+='<span class="cursor"></span>';
+    isTyping=false; lineDone=true;
+    return;
+  }
+  if(!lineDone) return;
+  if(sentIdx<sentences.length-1){ sentIdx++; playSentence(); }
+  else afterNode();
+});
+
+musicBtn.addEventListener("click", e=>{
+  e.stopPropagation();
+  Music.toggle();
+  musicBtn.textContent=Music.on?"♪":"✕";
+  musicBtn.style.opacity=Music.on?"1":"0.5";
+});
+
+voiceBtn.addEventListener("click", e=>{
+  e.stopPropagation();
+  Voice.on=!Voice.on;
+  if(!Voice.on) Voice.stop();
+  voiceBtn.textContent=Voice.on?"🗣":"✕";
+  voiceBtn.style.opacity=Voice.on?"1":"0.5";
+});
+
+introOverlay.addEventListener("click", e=>e.stopPropagation());
+</script>
+</body>
+</html>

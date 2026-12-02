@@ -1,5 +1,6 @@
 <template>
-  <div class="shell">
+  <RouterView v-if="route.meta.story" :key="route.path" />
+  <div v-else class="shell">
     <header class="shell__header">
       <div class="shell__bar">
         <RouterLink class="shell__brand" :to="{ name: 'home' }"
@@ -22,10 +23,15 @@
 <script setup lang="ts">
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 const { t, locale } = useI18n({ useScope: 'global' })
+const route = useRoute()
 watchEffect(() => {
-  document.documentElement.lang = locale.value
+  document.documentElement.lang = route.meta.story ? 'zh-CN' : locale.value
+  document.title = route.meta.story
+    ? '安谧与提艾 · MBTI 古风角色扮演'
+    : 'MBTI Story'
 })
 </script>
 

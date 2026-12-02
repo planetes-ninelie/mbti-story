@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { characters } from '@/views/story/data/characters'
 
 export const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
@@ -6,7 +7,19 @@ export const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: () => import('@/views/home/index.vue'),
+      meta: { story: true },
+      component: () => import('@/views/story/selection.vue'),
+    },
+    {
+      path: '/play/:characterId',
+      name: 'story-play',
+      meta: { story: true },
+      component: () => import('@/views/story/play.vue'),
+      props: (route) => ({
+        player: characters.find(
+          (character) => character.id === route.params.characterId,
+        ),
+      }),
     },
     {
       path: '/settings',
@@ -20,4 +33,13 @@ export const router = createRouter({
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach((to) => {
+  if (
+    to.name === 'story-play' &&
+    !characters.some((character) => character.id === to.params.characterId)
+  ) {
+    return { name: 'home', replace: true }
+  }
 })
