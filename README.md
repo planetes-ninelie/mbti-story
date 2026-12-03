@@ -30,4 +30,10 @@ npm run preview
 
 `npm run build` 先做类型检查，再生成 `dist/`。默认部署在域名根路径；部署到子目录时，参考 `.env.example`，在 `.env.production.local` 设置 `VITE_BASE_URL=/mbti-story/` 后重新构建。瓶的剧情地址形如 `/mbti-story/#/play/vessel`，不需要为应用子路由配置服务端回退。
 
+## 部署到 GitHub Pages
+
+首次部署前，在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。之后每次向 `master` 分支推送，工作流会安装依赖、运行测试并构建，将 `dist/` 发布到 GitHub Pages。工作流从 Pages 配置读取站点路径，无需另设 `VITE_BASE_URL`。
+
+在仓库的 **Actions** 页面查看 **Deploy to GitHub Pages** 运行结果；测试、构建和部署成功后，可通过运行详情中的部署链接访问站点。也可以在该工作流页面选择 `master` 分支并手动运行。
+
 本项目面向现代桌面和移动浏览器，不包含原生桥接或旧 WebView 降级构建。图片沿用 Demo 外链，配音取决于设备语音支持；图片或音频不可用不阻断剧情。
