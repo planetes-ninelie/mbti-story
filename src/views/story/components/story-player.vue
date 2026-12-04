@@ -241,9 +241,9 @@ watch(
     [
       session.current.scene,
       session.node.kind === 'ending',
-      mood.value,
+      session.node.musicCue,
     ] as const,
-  ([scene, ending, tone]) => audio.setContext(scene, ending, tone),
+  ([scene, ending, cue]) => audio.setContext(scene, ending, cue),
   { immediate: true },
 )
 watch(

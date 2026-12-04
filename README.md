@@ -1,6 +1,6 @@
 # 《安谧与提艾》
 
-一部 9:16 古风互动小说。十六名角色各有三章个人主线。两次早期选择决定能读到谁的亲笔手记，也会改变结局后的见闻。最后一次选择决定角色的归宿。
+一部 9:16 古风互动小说。十六名角色各有三章个人主线。两次早期选择决定接下来向谁取证、怎样与对方通信，也会改变结局后的见闻。最后一次选择决定角色的归宿。
 
 ## 游玩
 
@@ -31,7 +31,7 @@ npm run preview
 
 原始角色参考保存在 [HTML Demo](docs/安谧与提艾.html)。生成器只解析 Demo 中的字面量。角色介绍、场景、对白、分支和结局在 [scripts/story](scripts/story/) 维护，修改后运行 `npm run story:generate`。两种入口共用同一套剧本、状态和播放逻辑。
 
-[public/media](public/media/) 包含游戏实际使用的场景、彩色透明立绘、表情、头像、配乐和逐句普通话录音。立绘与表情由 AI 根据参考形象重绘，头像从对应版本单独裁切。六段原创五声音阶配乐可用 `python3 scripts/story/music.py` 重新合成，需要 NumPy。
+[public/media](public/media/) 包含游戏实际使用的场景、彩色透明立绘、表情、头像、配乐和逐句普通话录音。立绘与表情由 AI 根据参考形象重绘，头像从对应版本单独裁切。六首场景配乐使用实录古琴、古筝和洞箫单音，以及竹笛、琵琶和堂鼓的合成音色。谱面和编曲见 `scripts/story/music.py`，使用 NumPy、SciPy 和仓库内的单音素材即可离线重新渲染。录音的作者、授权与加工说明随游戏分发。[配乐署名](public/media/music/CREDITS.txt)
 
 配音采用本地 Qwen3-TTS VoiceDesign。需要重录新增台词时，在支持 Metal 的 Mac 上准备本地模型及安装了 `mlx-audio`、`lameenc` 的 Python 环境，然后执行：
 

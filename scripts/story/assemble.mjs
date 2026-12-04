@@ -1,7 +1,10 @@
 import { exchanges } from './exchanges.mjs'
 import { episodes } from './episodes.mjs'
 import { finalScenes } from './final-scenes.mjs'
-import { accounts, correspondence } from './accounts.mjs'
+import { correspondence, letters } from './letters.mjs'
+import { meetings } from './meetings.mjs'
+import { turningPoints } from './turning-points.mjs'
+import { testimony, witnessMoods } from './testimony.mjs'
 import { voices } from './voices.mjs'
 import { consequences } from './consequences.mjs'
 import { encounters } from './encounters.mjs'
@@ -144,108 +147,131 @@ const performances = {
   ],
 }
 
+function addExchange(nodes, prefix, turns, next, caption, musicCue) {
+  turns.forEach(([speaker, mood, text], i) => {
+    nodes[i === 0 ? prefix : prefix + '_' + i] = {
+      t: 'say',
+      speaker,
+      mood,
+      text,
+      ...(caption && { caption }),
+      ...(musicCue && { musicCue }),
+      next: i === turns.length - 1 ? next : prefix + '_' + (i + 1),
+    }
+  })
+}
+
+function interview(witness, interviewer, topic) {
+  return testimony[topic]
+    .split('\n')
+    .map((text, i) => [
+      i % 2 === 0 ? interviewer : witness,
+      witnessMoods[topic][i] ?? 'calm',
+      text,
+    ])
+}
+
 export function makeStories(characters) {
   const names = Object.fromEntries(characters.map((c) => [c.id, c.name]))
   const stories = {}
   for (const [actor, chapters] of Object.entries(episodes)) {
     const nodes = {}
     const endingNotes = {}
-    chapters.forEach(([title, first, second, reply, ...branches], index) => {
+    chapters.forEach(({ title, reply, options: earlyOptions }, index) => {
       const key = 'chapter' + (index + 1)
-      const scene = locations[actor][index]
       const [guest, greeting, answer] = voices[actor][index]
       const [selfMood, guestMood] = performances[actor][index]
-      const dialogue = (speaker, mood, text, next) => ({
-        t: 'say',
-        speaker,
-        mood,
-        text,
-        next,
-      })
-      const chapter = ['第一章', '第二章', '第三章'][index] + ' · ' + title
+      const [opening, claim, counter] = meetings[actor][index]
+      const [response, question] = exchanges[actor][index]
+      const scene = encounterLocations[actor][index]
+      // Keep a confrontation scored across the whole exchange, including changes of speaker.
+      const musicCue = actor === 'mo' && index === 2 ? 'tide' : undefined
       nodes[key] = {
         t: 'nar',
-        bg: scene,
-        ch: chapter,
-        text: first,
-        next: index === 0 ? 'memory' : key + '_scene',
+        bg: locations[actor][index],
+        ch: ['第一章', '第二章', '第三章'][index] + ' · ' + title,
+        text: opening,
+        next: key + '_scene',
       }
-      if (index === 0)
-        nodes.memory = {
-          t: 'nar',
-          text: accounts[actor],
-          caption: '旧事 · 我的记忆',
-          next: key + '_scene',
-        }
       nodes[key + '_scene'] = {
         t: 'nar',
-        bg: encounterLocations[actor][index],
-        text: second + encounters[actor][index],
+        bg: scene,
+        text: encounters[actor][index],
         next: key + '_visit',
       }
-      const [response, question] = exchanges[actor][index]
-      nodes[key + '_visit'] = dialogue(
-        guest,
-        'calm',
-        greeting,
-        key + '_response',
+      const turns = [
+        ['self', 'calm', claim],
+        [guest, 'calm', counter],
+      ]
+      if (index === 0) turns.push(...interview('self', guest, actor))
+      if (index === 1) {
+        turningPoints[actor]
+          .split('\n')
+          .forEach((text, i) =>
+            turns.push(
+              i % 2 === 0 ? ['self', selfMood, text] : [guest, guestMood, text],
+            ),
+          )
+      }
+      turns.push(
+        [guest, 'calm', greeting],
+        ['self', 'calm', response],
+        [guest, guestMood, question],
+        ['self', selfMood, reply],
       )
-      nodes[key + '_response'] = dialogue(
-        'self',
-        'calm',
-        response,
-        key + '_question',
-      )
-      nodes[key + '_question'] = dialogue(
-        guest,
-        guestMood,
-        question,
-        key + '_reply',
-      )
-      nodes[key + '_reply'] = dialogue(
-        'self',
-        selfMood,
-        reply,
-        index === 2 ? 'last_scene' : key + '_answer',
-      )
-      if (index === 2)
-        nodes.last_scene = {
-          t: 'nar',
-          text: finalScenes[actor],
-          next: key + '_answer',
+      if (index === 2) {
+        const finalTurns = finalScenes[actor].split('\n')
+        for (const [i, text] of finalTurns.entries()) {
+          turns.push(
+            i % 2 === 0 ? [guest, guestMood, text] : ['self', selfMood, text],
+          )
         }
-      const options = (branches.length ? branches : voices[actor][3]).map(
-        (entry, i) => {
-          const [label, consequence] = entry.split('|')
-          const dest = key + '_choice' + i
-          if (branches.length) {
-            const author = correspondence[actor][index * 2 + i]
-            nodes[dest] = {
-              t: 'nar',
-              text: consequence,
-              next: dest + '_letter',
-            }
-            nodes[dest + '_letter'] = {
-              t: 'nar',
-              bg: locations[actor][index + 1],
-              caption: '来信 · 「' + names[author] + '」的亲笔手记',
-              text: accounts[author],
-              next: 'chapter' + (index + 2),
-            }
-            endingNotes[dest] = consequences[actor][index * 2 + i]
-          } else
-            nodes[dest] = {
-              t: 'end',
-              bg: encounterLocations[actor][index],
-              caption: '结局 · ' + label,
-              text: consequence,
-            }
-          return { text: label, next: dest }
-        },
+      }
+      addExchange(
+        nodes,
+        key + '_visit',
+        turns,
+        key + '_answer',
+        undefined,
+        musicCue,
       )
+      const options = (
+        earlyOptions.length ? earlyOptions : voices[actor][3]
+      ).map((entry, i) => {
+        const [label, consequence] = entry.split('|')
+        const dest = key + '_choice' + i
+        if (earlyOptions.length) {
+          const choice = index * 2 + i
+          const writer = correspondence[actor][choice]
+          const [inquiry, evidence] = letters[actor][choice]
+          nodes[dest] = { t: 'nar', text: consequence, next: dest + '_letter' }
+          const letterTurns = [
+            ['self', 'calm', inquiry],
+            [writer, 'calm', evidence],
+            ...interview(writer, 'self', writer),
+          ]
+          addExchange(
+            nodes,
+            dest + '_letter',
+            letterTurns,
+            'chapter' + (index + 2),
+            '往返信札 · 「' + names[writer] + '」',
+          )
+          nodes[dest + '_letter'].bg = locations[actor][index + 1]
+          endingNotes[dest] = consequences[actor][choice]
+        } else
+          nodes[dest] = {
+            t: 'end',
+            bg: scene,
+            caption: '结局 · ' + label,
+            text: consequence,
+          }
+        return { text: label, next: dest }
+      })
       nodes[key + '_answer'] = {
         t: 'say',
         speaker: guest,
+        ...(musicCue && { musicCue }),
         mood: guestMood,
         text: answer,
         options,

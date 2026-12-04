@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import type { CharacterId, Mood, SceneId } from '../types.ts'
+import type { CharacterId, Mood, MusicCue, SceneId } from '../types.ts'
 import { narratorProfile, voiceProfiles } from '../data/sound.ts'
 import { speechText, voiceKey } from '../text.ts'
 
@@ -19,7 +19,7 @@ const music = {
   border: 'tide',
   garden: 'garden',
   temple: 'garden',
-} satisfies Record<SceneId, string>
+} satisfies Record<SceneId, MusicCue>
 
 export function useStoryAudio() {
   const musicAvailable = ref(typeof Audio === 'function')
@@ -146,12 +146,12 @@ export function useStoryAudio() {
     unlocked = true
     syncMusic()
   }
-  function setContext(scene: SceneId | undefined, ending: boolean, mood: Mood) {
-    desired = ending
-      ? 'farewell'
-      : mood === 'angry'
-        ? 'tide'
-        : music[scene ?? 'palace']
+  function setContext(
+    scene: SceneId | undefined,
+    ending: boolean,
+    cue?: MusicCue,
+  ) {
+    desired = ending ? 'farewell' : (cue ?? music[scene ?? 'palace'])
     syncMusic()
   }
   function setActive(value: boolean) {

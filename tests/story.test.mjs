@@ -31,7 +31,14 @@ test('十六条主线的分支、出场人物和本地素材均可用', async ()
     const endings = new Set()
     const chapters = new Set()
     const lengths = []
-    function visit(key, path, length) {
+    function visit(
+      key,
+      path,
+      length,
+      spokenChars = 0,
+      spokenLines = 0,
+      allLines = 0,
+    ) {
       assert.ok(!path.includes(key), id + ' 循环')
       const node = story.nodes[key]
       assert.ok(node?.text, id + ' 缺少 ' + key)
@@ -46,15 +53,36 @@ test('十六条主线的分支、出场人物和本地素材均可用', async ()
         assert.doesNotMatch(node.text, /[（()）]/)
         if (node.mood !== 'calm') assert.ok(expressions[speaker][node.mood])
       }
+      const lines = splitSentences(node.text).length
+      allLines += lines
+      if (node.kind === 'dialogue') {
+        spokenChars += node.text.length
+        spokenLines += lines
+      }
       length += node.text.length
       if (node.kind === 'ending') {
         endings.add(key)
-        lengths.push(length)
+        const notes = path.map((k) => story.endingNotes[k]).filter(Boolean)
+        const totalChars = length + notes.join('').length
+        const totalLines =
+          allLines +
+          notes.reduce((n, note) => n + splitSentences(note).length, 0)
+        assert.ok(spokenChars / totalChars >= 2 / 3, id + ' 对白字数不足')
+        assert.ok(spokenLines / totalLines >= 0.7, id + ' 对白句数不足')
+        lengths.push(totalChars)
         assert.equal(path.filter((p) => p in story.endingNotes).length, 2)
       } else {
         const next = node.options?.map((option) => option.next) ?? [node.next]
         assert.equal(new Set(next).size, next.length)
-        for (const target of next) visit(target, [...path, key], length)
+        for (const target of next)
+          visit(
+            target,
+            [...path, key],
+            length,
+            spokenChars,
+            spokenLines,
+            allLines,
+          )
       }
     }
     visit(story.start, [], 0)

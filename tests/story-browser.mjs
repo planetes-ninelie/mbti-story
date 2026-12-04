@@ -16,7 +16,8 @@ const artifactDir = process.env.STORY_SCREENSHOTS
 if (artifactDir) mkdirSync(artifactDir, { recursive: true })
 try {
   for (const [base, width, height, actor, name, type] of [
-    [web, 1440, 900, 'vessel', '瓶', 'INTP'],
+    [web, 1440, 900, 'wanderer', '骨', 'ENTP'],
+    [offline, 390, 844, 'swordsman', '剑', 'ENFJ'],
     [web, 390, 844, 'butterfly', '蝶', 'INFP'],
     [offline, 320, 650, 'prince', '墨', 'ESTP'],
     [offline, 844, 390, 'minister', '机', 'ISTJ'],
@@ -89,10 +90,14 @@ try {
         window.playedMedia.every((media) => media.paused),
       ),
     )
+    const checkScore = actor === 'wanderer' || actor === 'prince'
+    if (checkScore) await button('音乐').click()
     let branches = 0,
       visits = 0,
       self = false,
       other = false
+    const shownSprites = new Set()
+    const shownHeads = new Set()
     const introductions = new Set()
     const chapters = new Set()
     while (visits++ < 350) {
@@ -116,11 +121,13 @@ try {
       }
       if (state.chapter?.match(/^第[一二三]章/)) chapters.add(state.chapter)
       if (state.head) {
+        shownHeads.add(state.head)
         assert.ok(state.who.includes('你 · 「' + name + '」') && !state.npc)
         assert.ok(state.head.startsWith('media/heads/'))
         self = true
       }
       if (state.npc) {
+        shownSprites.add(state.npc)
         assert.ok(!state.head && !state.who.includes('你 ·'))
         if (!other) {
           const sprite = page.locator('img.story-player__sprite')
@@ -151,9 +158,33 @@ try {
     }
     assert.ok(visits < 350)
     await page.getByRole('group', { name: '结局操作' }).waitFor()
+    if (checkScore) {
+      await page.waitForFunction(() =>
+        window.playedMedia.some(
+          (audio) =>
+            audio.src.endsWith('/farewell.wav') && audio.readyState >= 2,
+        ),
+      )
+      const music = await page.evaluate(() => [
+        ...new Set(
+          window.playedMedia
+            .filter((audio) => audio.src.endsWith('.wav'))
+            .map((audio) => audio.src),
+        ),
+      ])
+      assert.ok(music.length >= 3)
+    }
     assert.equal(branches, 3)
     assert.equal(chapters.size, 3)
     assert.ok(self && other)
+    if (actor === 'wanderer') {
+      assert.ok(shownHeads.has('media/heads/gu.webp'))
+      assert.ok(shownHeads.has('media/heads/gu-smile.webp'))
+    }
+    if (actor === 'swordsman') {
+      assert.ok(shownSprites.has('media/full/gu.webp'))
+      assert.ok(shownSprites.has('media/moods/gu-smile.webp'))
+    }
     await button('再探本线（回到第一章）').click()
     await page.locator('.intro h1').filter({ hasText: name }).waitFor()
     await button('返回').click()

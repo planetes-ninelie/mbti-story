@@ -4,6 +4,13 @@ import type { backgrounds } from './data/media.ts'
 export type Character = (typeof characters)[number]
 export type CharacterId = Character['id']
 export type SceneId = keyof typeof backgrounds
+export type MusicCue =
+  | 'court'
+  | 'road'
+  | 'secret'
+  | 'garden'
+  | 'tide'
+  | 'farewell'
 export type Mood =
   | 'calm'
   | 'cold'
@@ -21,6 +28,7 @@ interface Passage {
   text: string
   scene?: SceneId
   chapter?: string
+  musicCue?: MusicCue
   caption?: string
 }
 type Continuation =
