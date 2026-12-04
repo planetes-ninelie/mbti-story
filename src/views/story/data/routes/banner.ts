@@ -1,106 +1,266 @@
-// 由 scripts/demo-data.mjs 从参考 Demo 生成。
+// 由 scripts/demo-data.mjs 从角色设定与剧本生成。
 import type { Story } from '../../types.ts'
 export const story: Story = {
-  start: 'qi_1',
+  start: 'chapter1',
   nodes: {
-    qi_1: {
+    chapter1: {
       kind: 'narration',
       scene: 'palace',
-      chapter: '第一章 · 入局 · 王府残棋',
-      text: '十七王府后院，落子声清脆。你端坐棋盘前，对面是王爷伞。案上摊着半张朝堂势力图，诸王党羽的名字被你逐一圈出。夜已经深了，你却毫无倦意——这盘棋，你已替他铺了多年。',
-      next: 'qi_2',
+      chapter: '第一章 · 空着的棋位',
+      text: '书房里有两盘残棋。一盘是我昨天留下的，另一盘的黑子却摆成少年时在「提艾」见过的形状。收拾书房的小厮承认，昨夜来了一个白发人，只把一枚裂开的棋子放在门房便走。我将两枚残片对齐，夹层里透出一角祭典纸。',
+      next: 'memory',
     },
-    qi_2: {
+    memory: {
+      kind: 'narration',
+      text: '少年时我在神庙檐下避雨，遇到一个白头的年轻人。他坐在石桌边收残局，只收白子，不收黑子。我以为他在等对手回来，便也跟着等。直到雨停他才把黑子一枚枚翻过来，底下压着的是十七个井口的水位。那天庙里的纸都拿去给灾民写路引了，他怕记错，只好借一盘棋记下没办完的事。那是我头一次见「法」。\n我替他找出两处数目矛盾的井口，自以为替他省了一趟路。他偏偏换上草鞋，把两处都走了一遍。我问他是不是信不过我的推演。他把我带到井边，一个老妇正用竹篮吊水，篮底漏得厉害，每回提起来只剩半瓢。簿子上的数可以相等，老人一天来回多少趟却未必相等。\n多年后入了王府，我仍然喜欢预先算尽各种可能。有人说这样做是得了天赋，也有人讨厌我连送礼该买几盒点心也要掂量。很少有人知道我把每次没算中的事都写在棋盘背面。第一条是井水，第二条是来迟的竹篮，第三条是那天我们陪老妇把最后两桶水提回去的时候，她留在我掌心里的一粒炒豆。\n我想为王爷铺的路，终归得让人踩着走。这些看起来不值一子的东西，才是我迟迟不敢在最后一着上落手的缘故。',
+      caption: '旧事 · 我的记忆',
+      next: 'chapter1_scene',
+    },
+    chapter1_scene: {
+      kind: 'narration',
+      scene: 'garden',
+      text: '午后我陪「伞」走了一圈宫墙，他逐个问过淋雨的马夫，只字未提储位。走到没人处，他突然问我，当年我同「法」对弈，最后究竟是谁先离席。看来他连我没赢的棋也记得。王爷在廊下停住脚步，替我拂去棋袋上沾的雨。',
+      next: 'chapter1_visit',
+    },
+    chapter1_visit: {
       kind: 'dialogue',
-      scene: 'palace',
       speaker: 'umbrella',
-      mood: 'smile',
-      text: '（伞把玩着伞柄，含笑开口）先生替我筹谋这些日子，我都记着。只是长公主霸近来动作频频，禁军里都有她的人。依先生看，我该先动哪一处？',
-      options: [
-        {
-          text: '先断霸安插在外的眼线，剪除其耳目',
-          next: 'qi_3',
-        },
-        {
-          text: '修书旧识法，在提艾散布流言，搅乱她外援',
-          next: 'qi_3',
-        },
-        {
-          text: '留条后路，先照拂郡主蝶，收拢宗室人心',
-          next: 'qi_3',
-        },
-      ],
-    },
-    qi_3: {
-      kind: 'narration',
-      scene: 'temple',
-      chapter: '第二章 · 波澜 · 旧识来书',
-      text: '布局铺开后，阻力比预想中来得快。王上似有所察，朝中几位老臣被逐一问询；你与提艾国师法的旧日书信，也在此时辗转送到你案头。那一头储位之争已是水火，这一头，你的棋路不能露半分破绽。',
-      next: 'qi_4',
-    },
-    qi_4: {
-      kind: 'dialogue',
-      scene: 'temple',
-      speaker: 'oracle',
       mood: 'calm',
-      text: '（法执茗不语，隔着千里传书，字句仍沉静）多年不见，你仍在替人执棋。我这国师之位自身难保，你求我搅乱安谧，怕是找错了人。……你我旧识，我只劝你一句，棋下得太深，容易把自己也压进去。',
-      options: [
-        {
-          text: '婉言辞谢，不把旧识拖下水',
-          next: 'qi_5',
-        },
-        {
-          text: '另寻外力，借人事慢慢蚕食各派',
-          next: 'qi_5',
-        },
-        {
-          text: '记下蝶这步棋，替她在伞面前留体面',
-          next: 'qi_5',
-        },
-      ],
+      text: '先生眼下是需要我帮忙，还是需要一间没人来打搅的书房？',
+      next: 'chapter1_response',
     },
-    qi_5: {
-      kind: 'narration',
-      scene: 'palace',
-      chapter: '第三章 · 定局 · 落子无悔',
-      text: '朝堂风向一日三变，伞的实力藏在温润笑意之下，你的布局却已步步到位。眼线、宗室、外援，三条线逐一落定。你抬眼看向棋盘，最后一子，该往何处放。',
-      next: 'qi_6',
-    },
-    qi_6: {
+    chapter1_response: {
       kind: 'dialogue',
-      scene: 'palace',
+      speaker: 'self',
+      mood: 'calm',
+      text: '给我半炷香，殿下可以坐在这里看雨。',
+      next: 'chapter1_question',
+    },
+    chapter1_question: {
+      kind: 'dialogue',
       speaker: 'umbrella',
       mood: 'soft',
-      text: '（伞倾身过来，声音压得很低）先生这些日子没日没夜为我铺路，我都看在眼里。下一步，是继续藏着，还是该让朝中有些人看看我的分量了？',
+      text: '我等得起，倒想听听先生为何肯替一位旧对手留着棋盒。',
+      next: 'chapter1_reply',
+    },
+    chapter1_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '殿下肯等别人走完一步，这便是旁人学不去的本事。',
+      next: 'chapter1_answer',
+    },
+    chapter1_choice0: {
+      kind: 'narration',
+      text: '祭司寄来当年的棋谱，缺掉的两着对应此次祭议被删的两条。',
+      next: 'chapter1_choice0_letter',
+    },
+    chapter1_choice0_letter: {
+      kind: 'narration',
+      scene: 'road',
+      caption: '来信 · 「法」的亲笔手记',
+      text: '国神庙有一只碗，边沿裂开两道细纹。初接祭司衣冠的那年，师父把庙里最好的玉杯和这只碗一起给我，让我自己挑用哪一只盛茶。我挑了破碗，以为这是问我肯不肯守清贫。他叹了口气，把玉杯拿去给候在门外的产妇盛热水。后来我才知道，那只破碗轮到谁洗，谁的手指就会被划出一点血。\n从那以后我常在夜里去洗茶具。旁人总把一件寻常的小事当作修行，其实我是在数一天之中有多少人来过庙，他们喝了几杯，在怎样的地方停留。孩子们把甜渣留在碗底，士卒喝茶时总留出一只握缰的手，心里有话没说的人会把茶叶梗折成两截。隔着一只碗，人情竟比站在祭台上看得清楚。\n有一年冬祭，我在台上许诺春来会开新渠。第二年春汛冲毁了已经挖好的渠口，百姓把我送去的种子退了回来。他们没有说神明不灵，只问当日的诺言是否也随着水走了。我在渠边搭了三个月的草棚，直到第一株稻苗抽青，才有人愿意重新请我喝茶。\n这段旧事我很少在朝堂上讲。天命说起来只要两个字，兑现一句话，却可能花掉一个季节。若有人来求我替他宣示天命，我想先问他，愿意在那口漏水的渠边住多久。',
+      next: 'chapter2',
+    },
+    chapter1_choice1: {
+      kind: 'narration',
+      text: '王府留下收信的时辰，后来有人指我通敌时，有人为我作证。',
+      next: 'chapter1_choice1_letter',
+    },
+    chapter1_choice1_letter: {
+      kind: 'narration',
+      scene: 'road',
+      caption: '来信 · 「伞」的亲笔手记',
+      text: '我八岁时听大人们评过一场琴。长姐弹得最整齐，一位王兄的弦音则总在曲子的转折处慢半拍。满座都说那半拍是难得的风流，我也跟着鼓掌。散席以后去后院找点心，才发现替王兄调弦的小乐工跪在廊下，说错的那半拍是他没将弦上紧。\n我偷偷解下自己的伞柄替他垫膝盖，觉得自己已做了一件十分厚道的事。他谢过我，第二天却跪得更久，因为管事认出那伞柄出自王府，怪他越过自己去求情。我把一桩只要说句实话便可了结的事，硬是做成了又一份要他偿还的恩情。\n后来在兄姐面前，我总留有余地。棋上让半子，射箭时收一指，连替人解围也说得像一句恰巧路过的闲话。大家都愿同我来往，我也渐渐以为这样便算把事情照料周全。可我偶尔会想，若那半子落下去，究竟是谁在棋盘外替我捡回来。\n这些年我把记得的生辰都写在日历里，第一次添上一个没有封号的名字，就是那位乐工。他没教我琴，只教我在说一句总归值得之前，先问清楚究竟是谁在付那份代价。我的伞可以借给任何人，用不着他为我跪着还。',
+      next: 'chapter2',
+    },
+    chapter1_answer: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'soft',
+      text: '我让人收走沙漏，今夜你自己决定什么时候落子。',
       options: [
         {
-          text: '定下调子：先敛锋芒，逐一拔除霸的外围眼线',
-          next: 'end_qi_a',
+          text: '回信约旧友',
+          next: 'chapter1_choice0',
         },
         {
-          text: '不扰旧识，改走安谧内部路线，借卷宗人事渐进',
-          next: 'end_qi_b',
-        },
-        {
-          text: '看穿蝶的隐忍，不点破，替伞记下这层宗室人情',
-          next: 'end_qi_c',
+          text: '先呈报王爷',
+          next: 'chapter1_choice1',
         },
       ],
     },
-    end_qi_a: {
-      kind: 'ending',
-      scene: 'palace',
-      text: '【结局 · 谋定而后动】\n你替伞定下调子：先敛锋芒，逐一拔除霸的外围眼线，再图禁军与朝堂。你布局从不出错，忠心给了这位王爷，其余人等皆是棋盘上的子。夜深复盘棋谱时你也清楚——这盘棋一旦落子，便没有悔棋的余地。',
+    chapter2: {
+      kind: 'narration',
+      scene: 'road',
+      chapter: '第二章 · 山亭听雨',
+      text: '驿亭的雨从上午下到黄昏。我一直以为自己在等一个逃出神庙的信使，最后来的是挑菜的老妇。她不识字，只记得国师托她带的一句话。她说了两遍，两遍都把同一个字说错，我这才听出那是旧日乡音。',
+      next: 'chapter2_scene',
     },
-    end_qi_b: {
-      kind: 'ending',
-      scene: 'temple',
-      text: '【结局 · 旧识不涉局】\n你没有强求法出手。旧日交情归交情，家国立场归立场。回到王府，你改走安谧内部路线，借卷宗与人事慢慢蚕食各派。法在提艾被墨逼迫站队的消息传来时，你对着棋盘沉默良久，终究什么也没做。',
+    chapter2_scene: {
+      kind: 'narration',
+      scene: 'pavilion',
+      text: '王府议事的人催我要一个立刻能用的答案。我把纸翻过来，给每个人一刻钟写下自己最怕失去什么。桌上第一次安静下来。所谓众口一词，原来只因席上没人敢做最早开口的那一个。「伞」坐在我左手边，等最后一位属官也交了纸才开口。',
+      next: 'chapter2_visit',
     },
-    end_qi_c: {
-      kind: 'ending',
-      scene: 'garden',
-      text: '【结局 · 袖底藏锋】\n你看穿蝶的隐忍与报复心，却没有点破。你替她在伞面前留了体面，也替伞记下这七公主是可收拢的宗室。棋路之外，你第一次生出一丝犹疑，可很快把它按回心底，继续为伞铺路。',
+    chapter2_visit: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'calm',
+      text: '那封信若教你为难，我可以把自己的名字写在前面。',
+      next: 'chapter2_response',
     },
+    chapter2_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '留我的名字便是，殿下替我留一道能进言的门。',
+      next: 'chapter2_question',
+    },
+    chapter2_question: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'soft',
+      text: '这门已经开了，谁先把心里那点害怕交出来？',
+      next: 'chapter2_reply',
+    },
+    chapter2_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'cold',
+      text: '我愿先交出自己的那张纸。',
+      next: 'chapter2_answer',
+    },
+    chapter2_choice0: {
+      kind: 'narration',
+      text: '三位原想退席的属官联署留下意见。',
+      next: 'chapter2_choice0_letter',
+    },
+    chapter2_choice0_letter: {
+      kind: 'narration',
+      scene: 'archive',
+      caption: '来信 · 「机」的亲笔手记',
+      text: '我二十岁那年第一次点冬衣。册上二百四十人，库里二百四十件，我当着全营的面报了无误。夜里巡帐，却见一个兵士披着两层夏衣坐在火盆边。他不肯告诉我把冬衣给了谁，只请我摸一摸最小那件衣裳的肩。我才知道那件衣裳原先发给一个已经长高的孩子，领到它的人都穿不上，又谁都不敢承认自己领了不合身的东西。\n次日我命裁衣的人到营中给每个人重新量肩。有个兵士始终不肯脱下外袍，衣匠隔着衣裳便说他左肩比右肩低半寸。他的肩伤是替上官牵马时摔的，若被查出，伤饷要从那个上官的俸中出。两件看似全无关系的小事，竟只隔着一层布。\n这件事后来写进兵部的规程，底下列的却是我的官衔，而不是最先让我摸那件衣裳的兵士。我回营找他，才发现自己甚至不记得他的籍贯。送给两百四十个人的衣裳都数对了，我却漏掉了其中一个人。\n这几年每次核账，我在数字旁总留一条窄边，专记哪一个人亲手碰过这笔数。别人的卷宗照抄起来容易，空白处这些细小的名字最难补。若有一天连我自己也得被人查，这些窄边就该由后来者亲自打开。',
+      next: 'chapter3',
+    },
+    chapter2_choice1: {
+      kind: 'narration',
+      text: '只有王爷读到原件，几位证人的亲眷得以平安离京。',
+      next: 'chapter2_choice1_letter',
+    },
+    chapter2_choice1_letter: {
+      kind: 'narration',
+      scene: 'archive',
+      caption: '来信 · 「霸」的亲笔手记',
+      text: '第一次有人叫我储君，是在一场火后。宫中库房烧塌了半面墙，管事们忙着争论该由哪一司领罚，没人记得先把被烟呛伤的织女抬到风口。我指挥人抬门板，连抬了六趟。第二天上奏的文书却说，长公主一见烟起就料中祸根，命令如神。连我亲手抬过的那块门板也写成了仪仗里的红漆舆。\n我叫人把奏折拿回来改。执笔人很惶恐，以为我嫌夸得不够。他问究竟谁先看见烟、哪一个人想出拆门板的主意。我一个都答不上来。那时我才懂得，别人把功劳全给我，有时是因为他们很清楚我也记不住本该得到功劳的人。\n后来我在几处王府都留下了自己的耳目。起初我说服自己，只是想知道下一回哪道门会先起烟。渐渐地，我连弟妹们同谁一起喝茶也知道。一个冬夜，妹妹来找我借剑穗，话到嘴边，先朝窗外望了一眼。我明明是她最亲近的长姐，却成了让她进门先看窗外的人。\n我把那块当年从烟里搬出来的旧门板留在殿后，赏赐名单照旧由两个人分别誊写。每逢有人说我天生该坐在最高处，我便去摸一摸木头上没有漆掉的指印。位置有高下，门板上的分量从来不因为站在哪一头便轻些。',
+      next: 'chapter3',
+    },
+    chapter2_answer: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'soft',
+      text: '别人替我筹谋久了，我也该替别人担一次风险。',
+      options: [
+        {
+          text: '公布异议',
+          next: 'chapter2_choice0',
+        },
+        {
+          text: '保密取证',
+          next: 'chapter2_choice1',
+        },
+      ],
+    },
+    chapter3: {
+      kind: 'narration',
+      scene: 'archive',
+      chapter: '第三章 · 棋谱的背面',
+      text: '祭议当天，我带去的棋盘少了一枚黑子。守门人急着替我寻找，我谢过他，把记录诸人异议的册子垫在缺口下面。有人指责我替敌国说话，我便请他把那句话连同说话人的姓名一并记下。',
+      next: 'chapter3_scene',
+    },
+    chapter3_scene: {
+      kind: 'narration',
+      scene: 'archive',
+      text: '散席后「伞」在窗前慢慢收棋。他把那枚黑子放进我手里，原来他一直替我收着。我们没有立刻讨论输赢。门外等回音的人比棋盘上的子多，而他们都还可以自己走下一步。「伞」将两枚黑白棋子并排放在棋盘外，那是留给我的位置。',
+      next: 'chapter3_visit',
+    },
+    chapter3_visit: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'calm',
+      text: '先生愿不愿意把最后那步棋摆给我看？',
+      next: 'chapter3_response',
+    },
+    chapter3_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '我可以摆给殿下看，但请先答应听到最后一着。',
+      next: 'chapter3_question',
+    },
+    chapter3_question: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'smile',
+      text: '最后一着倘若是让人当面反驳我，先生也肯落么？',
+      next: 'chapter3_reply',
+    },
+    chapter3_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '忠于殿下，也包括留下殿下不爱听的话。',
+      next: 'last_scene',
+    },
+    last_scene: {
+      kind: 'narration',
+      text: '书吏收完最后一册发言，走到我案前等我圈出哪几行不入正本。过去王府议事总有这样一道手续，省下的是抄纸的钱，失掉的往往是一个人好不容易攒起的勇气。我拿起朱笔，笔尖在砚边洇出一小团红。门外那个反对王爷的人还没走，帽檐上正滴着水，连自己能不能领到回程的马钱也不敢问。我忽然记起少年时头一回输给「法」，他偏要将每一步都复盘给我看，明知我最恨别人瞧见我犯错。那局棋到今天我还记得。我把正本递给书吏，请他另添一页空纸，至于谁该坐在空纸旁边，那才是今夜的最后一步。',
+      next: 'chapter3_answer',
+    },
+    chapter3_choice0: {
+      kind: 'ending',
+      scene: 'archive',
+      caption: '结局 · 受命掌议院',
+      text: '新议事簿的第一页写着不同意见，下面是我和「伞」并排的签名。旧友来信，终于肯同我续完那盘棋。',
+    },
+    chapter3_choice1: {
+      kind: 'ending',
+      scene: 'archive',
+      caption: '结局 · 退居王府',
+      text: '我把台前的位置留给敢于反对的人，回到书房替王爷整理各地回报。这次窗外的人也能走进来旁观。',
+    },
+    chapter3_choice2: {
+      kind: 'ending',
+      scene: 'archive',
+      caption: '结局 · 赴边履约',
+      text: '我带着两国同意的水约越过关口。「法」在亭下候我，先把那枚多待了十年的白子递还给我。',
+    },
+    chapter3_answer: {
+      kind: 'dialogue',
+      speaker: 'umbrella',
+      mood: 'smile',
+      text: '你替我留住的那个反对我的人，我想亲自见见。',
+      options: [
+        {
+          text: '受命掌议院',
+          next: 'chapter3_choice0',
+        },
+        {
+          text: '退居王府',
+          next: 'chapter3_choice1',
+        },
+        {
+          text: '赴边履约',
+          next: 'chapter3_choice2',
+        },
+      ],
+    },
+  },
+  endingNotes: {
+    chapter1_choice0: '多年后重翻旧棋谱，缺的两着旁边仍是故人的笔迹。',
+    chapter1_choice1:
+      '王府门簿上留下的那个时辰，后来成了替我洗清私通信件之嫌的铁证。',
+    chapter2_choice0: '三位属官又送来了反对意见，这次不必我先递纸。',
+    chapter2_choice1: '离京的证人从外地寄来报平安的棋子，没有署名。',
   },
 }

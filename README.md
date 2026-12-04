@@ -1,39 +1,42 @@
-# 安谧与提艾
+# 《安谧与提艾》
 
-在桌面或移动浏览器中扮演 16 名角色之一，阅读剧情、选择行动并解锁结局。项目使用 Vue 3 和 TypeScript，以 [HTML Demo](docs/安谧与提艾.html) 为内容基准。
+一部 9:16 古风互动小说。十六名角色各有三章个人主线。两次早期选择决定能读到谁的亲笔手记，也会改变结局后的见闻。最后一次选择决定角色的归宿。
 
-## 启动项目
+## 游玩
 
-使用 Node.js 20.19+（20.x）或 22.12+，以及 npm 10+。
+打开构建产物中的 **安谧与提艾.html** 即可离线游玩。移动或分发时，请让 HTML 与同目录的 `media/` 一起移动。网页部署入口是同目录的 `index.html`。
+
+在选角页点击头像进入该角色的视角。轻触一次可显示完整句子，再次轻触推进。剧情左上角可返回，右上角的「声」「乐」分别控制语音和配乐。刷新页面会回到所选角色的开场。
+
+## 本地开发与构建
+
+推荐 Node.js 22.18+ 与 npm 10+。在项目目录运行：
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开终端输出的本地地址，选择角色并开始故事。刷新游玩页会回到当前角色的开场。用同一局域网的手机查看时，运行 `npm run dev -- --host 0.0.0.0`，并打开终端显示的 Network 地址。
-
-## 更新剧本
-
-更新 Demo 中的数据后，运行 `npm run story:generate`，再运行 `npm test` 检查生成结果。生成脚本只读取指定的剧情、角色和素材字面量，不执行 Demo。不要直接编辑 `src/views/story/data/` 中的生成文件。游玩状态由剧情页持有，不保存在浏览器存储中。
-
-## 检查与构建
-
 ```sh
-npm run format:check
 npm test
 npm run build
 npm run preview
 ```
 
-`npm test` 使用 Node.js 22.18+ 的 TypeScript 类型剥离。浏览器冒烟测试需要已安装的 Playwright 和 Chromium；启动开发服务后，用 `PLAYWRIGHT_MODULE` 指定 Playwright 入口，执行 `npm run test:browser`，可用 `STORY_URL` 指定预览地址。
+构建同时产出网页和可直接从文件系统打开的 HTML。子目录部署时，可在 `.env.production.local` 中设置 `VITE_BASE_URL=/mbti-story/`。GitHub Pages 工作流会读取站点路径并设置该变量。
 
-`npm run build` 先做类型检查，再生成 `dist/`。默认部署在域名根路径；部署到子目录时，参考 `.env.example`，在 `.env.production.local` 设置 `VITE_BASE_URL=/mbti-story/` 后重新构建。瓶的剧情地址形如 `/mbti-story/#/play/vessel`，不需要为应用子路由配置服务端回退。
+`npm run test:browser` 启动已构建网页的本地预览，同时验证断网环境下的文件入口。需要 Playwright 与 Chromium，可用 `PLAYWRIGHT_MODULE` 指定本机的 Playwright 入口。用 `STORY_SCREENSHOTS` 保留截图。
 
-## 部署到 GitHub Pages
+## 剧本与素材
 
-首次部署前，在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 中选择 **GitHub Actions**。之后每次向 `master` 分支推送，工作流会安装依赖、运行测试并构建，将 `dist/` 发布到 GitHub Pages。工作流从 Pages 配置读取站点路径，无需另设 `VITE_BASE_URL`。
+原始角色参考保存在 [HTML Demo](docs/安谧与提艾.html)。生成器只解析 Demo 中的字面量。角色介绍、场景、对白、分支和结局在 [scripts/story](scripts/story/) 维护，修改后运行 `npm run story:generate`。两种入口共用同一套剧本、状态和播放逻辑。
 
-在仓库的 **Actions** 页面查看 **Deploy to GitHub Pages** 运行结果；测试、构建和部署成功后，可通过运行详情中的部署链接访问站点。也可以在该工作流页面选择 `master` 分支并手动运行。
+[public/media](public/media/) 包含游戏实际使用的场景、彩色透明立绘、表情、头像、配乐和逐句普通话录音。立绘与表情由 AI 根据参考形象重绘，头像从对应版本单独裁切。六段原创五声音阶配乐可用 `python3 scripts/story/music.py` 重新合成，需要 NumPy。
 
-本项目面向现代桌面和移动浏览器，不包含原生桥接或旧 WebView 降级构建。图片沿用 Demo 外链，配音取决于设备语音支持；图片或音频不可用不阻断剧情。
+配音采用本地 Qwen3-TTS VoiceDesign。需要重录新增台词时，在支持 Metal 的 Mac 上准备本地模型及安装了 `mlx-audio`、`lameenc` 的 Python 环境，然后执行：
+
+```sh
+python scripts/story/render-voice.py /path/to/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit
+```
+
+音轨按说话人、语气和台词定位。脚本会跳过已完成的文件，可中断后续录。游玩时直接播放随包 MP3，录音播放失败时才尝试设备已安装的本地中文语音。

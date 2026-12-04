@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { statSync, readFileSync } from 'node:fs'
+import { voiceLines } from '../scripts/story/voice-lines.mjs'
 import { characters } from '../src/views/story/data/characters.ts'
 import {
   avatars,
@@ -15,58 +17,91 @@ import {
   splitSentences,
 } from '../src/views/story/text.ts'
 
-test('完整迁移 16 条故事线，并从开场走通所有选项', async () => {
+test('十六条主线的分支、出场人物和本地素材均可用', async () => {
   const ids = new Set(characters.map((character) => character.id))
   assert.equal(ids.size, 16)
   assert.deepEqual(new Set(Object.keys(stories)), ids)
-  let nodes = 0
-  let endings = 0
-  let branches = 0
-  let choices = 0
-  for (const { id } of characters) {
+  const media = new Set(Object.values(backgrounds))
+  for (const character of characters) {
+    const { id, name, intro } = character
+    assert.ok(intro.includes('「' + name + '」'))
+    assert.doesNotMatch(intro, /你|您|十王爷|老身|(?<!「)(安谧|提艾)/)
     const story = await stories[id]()
-    assert.ok(avatars[id] && portraits[id])
-    const reachable = new Set()
-    function visit(nodeId, path = new Set()) {
-      assert.ok(!path.has(nodeId), `${id} 存在循环：${nodeId}`)
-      if (reachable.has(nodeId)) return
-      const node = story.nodes[nodeId]
-      assert.ok(node?.text, `${id} 缺少节点：${nodeId}`)
-      reachable.add(nodeId)
-      nodes += 1
+    const reached = new Set()
+    const endings = new Set()
+    const chapters = new Set()
+    const lengths = []
+    function visit(key, path, length) {
+      assert.ok(!path.includes(key), id + ' 循环')
+      const node = story.nodes[key]
+      assert.ok(node?.text, id + ' 缺少 ' + key)
+      reached.add(key)
+      assert.doesNotMatch(node.text, /十王爷|老身|(?<!「)(安谧|提艾)/)
+      if (node.chapter) chapters.add(node.chapter)
       if (node.scene) assert.ok(backgrounds[node.scene])
-      if (node.kind === 'dialogue' && node.speaker !== 'self')
-        assert.ok(ids.has(node.speaker))
-      if (node.kind === 'ending') {
-        endings += 1
-        return
+      if (node.kind === 'dialogue') {
+        const speaker = node.speaker === 'self' ? id : node.speaker
+        assert.notEqual(node.speaker, id)
+        assert.ok(ids.has(speaker))
+        assert.doesNotMatch(node.text, /[（()）]/)
+        if (node.mood !== 'calm') assert.ok(expressions[speaker][node.mood])
       }
-      const nextPath = new Set([...path, nodeId])
-      if (node.options) {
-        branches += 1
-        assert.equal(node.options.length, 3)
-        for (const option of node.options) {
-          choices += 1
-          assert.ok(option.text)
-          visit(option.next, nextPath)
-        }
-      } else visit(node.next, nextPath)
+      length += node.text.length
+      if (node.kind === 'ending') {
+        endings.add(key)
+        lengths.push(length)
+        assert.equal(path.filter((p) => p in story.endingNotes).length, 2)
+      } else {
+        const next = node.options?.map((option) => option.next) ?? [node.next]
+        assert.equal(new Set(next).size, next.length)
+        for (const target of next) visit(target, [...path, key], length)
+      }
     }
-    visit(story.start)
-    assert.equal(reachable.size, Object.keys(story.nodes).length)
+    visit(story.start, [], 0)
+    assert.equal(chapters.size, 3)
+    assert.equal(endings.size, 3)
+    assert.equal(lengths.length, 12)
+    assert.ok(Math.min(...lengths) > 2000)
+    assert.equal(reached.size, Object.keys(story.nodes).length)
+    media.add(avatars[id])
+    media.add(portraits[id])
+    for (const image of Object.values(expressions[id])) {
+      media.add(image)
+      media.add(image.replace('media/moods/', 'media/heads/'))
+    }
   }
-  assert.deepEqual(
-    { nodes, endings, branches, choices },
-    { nodes: 145, endings: 48, branches: 48, choices: 144 },
-  )
-  const urls = [
-    ...Object.values(avatars),
-    ...Object.values(portraits),
-    ...Object.values(backgrounds),
-    ...Object.values(expressions).flatMap(Object.values),
-  ]
-  assert.equal(urls.length, 62)
-  urls.forEach((url) => assert.equal(new URL(url).protocol, 'https:'))
+  for (const name of ['court', 'garden', 'tide', 'farewell', 'road', 'secret'])
+    media.add('media/music/' + name + '.wav')
+  for (const item of media) {
+    assert.ok(item.startsWith('media/'))
+    assert.ok(statSync('public/' + item).size > 1000, item)
+  }
+})
+
+test('结尾记住两次早期选择，返回改选和重玩使用新路径', async () => {
+  const story = await stories.prince()
+  const session = createSession(story, 'prince')
+  function playTo(phase) {
+    for (let i = 0; i < 1000 && session.phase !== phase; i++) session.advance()
+    assert.equal(session.phase, phase)
+  }
+  for (const pick of [0, 1]) {
+    for (let i = 0; i < 3; i++) {
+      playTo('choices')
+      session.choose(pick)
+    }
+    playTo('ending')
+    for (const chapter of [1, 2]) {
+      const note = story.endingNotes['chapter' + chapter + '_choice' + pick]
+      assert.ok(session.sentences.includes(note))
+      assert.ok(
+        !session.sentences.includes(
+          story.endingNotes['chapter' + chapter + '_choice' + (1 - pick)],
+        ),
+      )
+    }
+    session.restart()
+  }
 })
 
 test('补全文字不跳句，等待选项，不重复弹出已确认的 NPC 介绍', async () => {
@@ -87,7 +122,7 @@ test('补全文字不跳句，等待选项，不重复弹出已确认的 NPC 介
   session.choose(-1)
   assert.equal(session.phase, 'choices')
   session.choose(0)
-  assert.equal(session.current.scene, 'border')
+  assert.equal(session.current.id, 'chapter1_choice0')
   assert.equal(session.back(), true)
   assert.equal(session.current.scene, 'teahouse')
   assert.equal(session.phase, 'typing')
@@ -143,4 +178,17 @@ test('保留原版中文断句、称呼和朗读清洗规则', () => {
     '还有一行',
   ])
   assert.equal(speechText('（轻声）「旗」，来。'), '旗，来。')
+})
+
+test('逐句录音覆盖所有主控、访客、旁白和分支后记', async () => {
+  const lines = await voiceLines()
+  assert.equal(new Set(lines.map((line) => line.speaker)).size, 17)
+  for (const line of lines) {
+    const file = 'public/media/voice/' + line.key + '.mp3'
+    const bytes = readFileSync(file)
+    assert.ok(
+      bytes.length > 1500 && bytes[0] === 255 && (bytes[1] & 224) === 224,
+      file,
+    )
+  }
 })

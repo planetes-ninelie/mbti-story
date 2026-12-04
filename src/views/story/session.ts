@@ -1,4 +1,4 @@
-import { decorateText, splitSentences } from './text.ts'
+import { splitSentences } from './text.ts'
 import type { CharacterId, SceneId, Story } from './types.ts'
 
 type Phase = 'intro' | 'typing' | 'line' | 'choices' | 'ending'
@@ -30,10 +30,18 @@ export function createSession(story: Story, player: CharacterId) {
       const node = story.nodes[id]
       if (remember) history.push(this.current)
       this.current = { id, scene: node.scene ?? scene }
-      this.sentences = splitSentences(decorateText(node.text))
+      const notes =
+        node.kind === 'ending'
+          ? history
+              .map((visit) => story.endingNotes?.[visit.id])
+              .filter(Boolean)
+          : []
+      this.sentences = splitSentences([node.text, ...notes].join('\n'))
       this.sentenceIndex = 0
       const npc =
-        node.kind === 'dialogue' && node.speaker !== 'self'
+        node.kind === 'dialogue' &&
+        node.speaker !== 'self' &&
+        node.speaker !== player
           ? node.speaker
           : null
       if (npc && !introduced.has(npc)) {

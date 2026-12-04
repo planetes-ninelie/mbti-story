@@ -1,106 +1,267 @@
-// 由 scripts/demo-data.mjs 从参考 Demo 生成。
+// 由 scripts/demo-data.mjs 从角色设定与剧本生成。
 import type { Story } from '../../types.ts'
 export const story: Story = {
-  start: 'zuan_1',
+  start: 'chapter1',
   nodes: {
-    zuan_1: {
+    chapter1: {
       kind: 'narration',
       scene: 'armory',
-      chapter: '第一章 · 入局 · 城南剑铺',
-      text: '城南剑铺，炉火未熄，锤声余韵尚在。你右脸两道交叉刀疤被半边刘海遮住，正低头磨剑，沉默得像一块铁。铺中刀剑陈列，没人知道这间剑铺，是安谧城中最隐蔽的提艾刺探之所。',
-      next: 'zuan_2',
+      chapter: '第一章 · 炉里的一枚铜扣',
+      text: '清晨有人拿一枚断开的铜扣要我补好，开出的价钱足够买半间铺子。我认得这门生意，扣子断在哪里，指的是密令该送到哪条巷。可这一次断口磨得太圆，是个不懂行的人学着样子掰的。',
+      next: 'memory',
     },
-    zuan_2: {
-      kind: 'dialogue',
+    memory: {
+      kind: 'narration',
+      text: '我的铺子开张时只接到一桩生意，是修一把断在中间的剪子。来客把两半剪子包在同一块布里，嘴上却说得极硬，说若修不好便罢了，不过两文钱的东西。我看断口已磨光，知道她把这东西来回拿出来看了许多次，才有今日这副若无其事的样子。\n我忙了一个下午，仍看得见接缝。她来取货时我把剪子藏进抽屉，想退她的钱，她却偏要看。她试着剪开一截粗线，忽然笑了，说先夫过去用它给孩子裁衣，总说它太钝，若修到一点痕也没有，倒不像原来的了。\n过了许久我才知道，她之所以肯走进一家没人光顾的新铺子，是因为看见我右脸上的疤。她说脸上的旧伤尚且能带着过日子，剪子上留一道印又有什么要紧。从那以后铺子里的旧物我都多问一句，这一道旧痕，客人究竟要不要留。\n后来来找我的人越来越少提剪子，只要我交出一件看不到来处的成品。我接过一些，也拒过一些，唯有那张两文钱的收条一直压在炉砖底下。有人拿来再贵重的铁，若先要我把收条扔进炉火，我都得想想这桩生意究竟要买走什么。',
+      caption: '旧事 · 我的记忆',
+      next: 'chapter1_scene',
+    },
+    chapter1_scene: {
+      kind: 'narration',
       scene: 'armory',
+      text: '我让送信的人坐在炉边等。他的手指一碰滚烫的茶碗立刻缩回，根本不是平日递信的同行。直到我拿出一碟点心，他才承认原来的信使病了，而他只想挣两文替父亲买粥。我让孩子先在隔壁灶间吃饭，回头看见「锤」把一包点心放在炉台上。',
+      next: 'chapter1_visit',
+    },
+    chapter1_visit: {
+      kind: 'dialogue',
       speaker: 'drummer',
       mood: 'calm',
-      text: '（花魁锤从暗门入内，琵琶横抱，低声递来一份名单）今夜目标：弹劾兵部那位御史。老规矩，干净利落。……对了，铺门外还摸进来一个探子，是你自己处理，还是我引开？',
-      options: [
-        {
-          text: '不动声色先灭口探子，一剑封喉，不留痕迹',
-          next: 'zuan_3',
-        },
-        {
-          text: '先与锤交换情报，核对名单后再动手',
-          next: 'zuan_3',
-        },
-        {
-          text: '推说剑未磨好，把今夜任务暂缓一夜',
-          next: 'zuan_3',
-        },
-      ],
+      text: '铺子里若还有一碟点心，我陪你等那孩子回来。',
+      next: 'chapter1_response',
     },
-    zuan_3: {
-      kind: 'narration',
-      scene: 'brothel',
-      chapter: '第二章 · 波澜 · 暗线接头',
-      text: '接连几夜，刺杀与接头在剑铺与画舫之间往返。来探底的探子被你一一识破除掉，锤在风月场中替你传回朝堂消息。你独来独往，话少而一针见血，无意义的事最讨厌做。两方势力都在借你这把暗刃，你却谁的情面都不欠。锤随口调侃，你只冷淡点头。',
-      next: 'zuan_4',
-    },
-    zuan_4: {
+    chapter1_response: {
       kind: 'dialogue',
-      scene: 'brothel',
+      speaker: 'self',
+      mood: 'calm',
+      text: '点心留一碟给小的，我得先问他替谁跑的腿。',
+      next: 'chapter1_question',
+    },
+    chapter1_question: {
+      kind: 'dialogue',
       speaker: 'drummer',
       mood: 'smile',
-      text: '（锤拨了个琵琶音，与你逐条核对情报往来，桃花眼扫过你刀疤，随口调侃）那位质子画近来在安谧拉拢人心，上头的意思，往后咱们两个，或可替她铺路。你怎么看？',
+      text: '他还没学会骗人，怕你验完铜扣便将他赶走。',
+      next: 'chapter1_reply',
+    },
+    chapter1_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '扣子留在这里，你先吃完。',
+      next: 'chapter1_answer',
+    },
+    chapter1_choice0: {
+      kind: 'narration',
+      text: '真正的信使交给我一张写错目标的委托。',
+      next: 'chapter1_choice0_letter',
+    },
+    chapter1_choice0_letter: {
+      kind: 'narration',
+      scene: 'teahouse',
+      caption: '来信 · 「锤」的亲笔手记',
+      text: '教我弹第一支曲的先生只剩三根能使力的手指。他总说一支曲只要有三个音弹得对，剩下的可以请观众用耳朵替你补完。我当然不服，悄悄学了城里最有名的曲谱，练得指甲剥去一层，登台时从头到尾一音不错，台下却只有倒茶的声音。\n先生让我下台去看看听曲的人。坐在最边上的船妇并非不想听，她一直盯着漏雨的窗沿，怕弄湿了怀中的账本；中间的脚夫往门口望，是在等一个迟到的同伴；打扮得最体面的那位客人，甚至刚刚收到了家里的丧信。我只顾把自己的曲弹对，却没有留出一个音让别人走进来。\n第二次上台我把中段放慢了半拍。船妇用手肘挪开茶盏，脚夫的同伴正巧在那一拍跨进门，最后那位客人低着头落了一滴泪。我没有因此成为了不起的乐师，只是从那天起，知道同一桌人原来能听见截然不同的曲。\n后来有人重金买我一双听得准的耳朵，叫我把席间的每句话都带回去。我答应过一些事，也因此欠过一些人。每当夜深收琵琶，总能想起先生那三根手指，他教的是让我听见旁人，可从没教我该把听见的每一句话卖给谁。',
+      next: 'chapter2',
+    },
+    chapter1_choice1: {
+      kind: 'narration',
+      text: '尾随者手中的图样来自一份早已撤销的旧令。',
+      next: 'chapter1_choice1_letter',
+    },
+    chapter1_choice1_letter: {
+      kind: 'narration',
+      scene: 'teahouse',
+      caption: '来信 · 「瓶」的亲笔手记',
+      text: '我开铺的第一年，卖得最好的是一枚有缺口的铜镜。它先卖给要出嫁的姑娘，换回一条缀珠的发带；又从姑娘娘家收回来，卖给过关认人的脚夫。镜子在街上绕了三圈，最后回到我手里，缺口也磨得不扎手了。账房问我究竟从这笔生意里赚了多少，我举着算盘算了半日，竟然答不上来。\n那时边境有条古怪的规矩，货物过河须在册上留名，可人若没有货，连自己的名字也登记不上。一名没有行李的妇人跟我借铜镜，说她愿意在对岸把它原样还我。她拿不出抵押，我记性偏偏又很好，看得出她曾经在我的摊前顺走过一小串珠子。我把这两件事都记进账里，才将镜子交到她手上。\n黄昏我去对岸收账，她已经走了，只留下一包缝得扎实的旧布。布里没有镜子，是一份沿河十七处收税摊子的名目，每一项旁边都细细写着实付的钱。她偷过我的东西，也肯替我记最难记的这一笔。自那以后，有权买消息的人总想连提供消息的人一起买走，我总要故意算错一次，让那一串名字从账面上少下去。\n后来有人在珍宝阁看见一面缺角的铜镜，出十倍的价钱我也不肯卖。失而复得的东西，有时要等好几年才知道应当算在哪一栏。',
+      next: 'chapter2',
+    },
+    chapter1_answer: {
+      kind: 'dialogue',
+      speaker: 'drummer',
+      mood: 'smile',
+      text: '今天唱错曲的人已经够多，我想听听你自己的意思。',
       options: [
         {
-          text: '确认情报无误，独自执行今夜刺杀',
-          next: 'zuan_5',
+          text: '替孩子送还信物',
+          next: 'chapter1_choice0',
         },
         {
-          text: '应下日后效命质子画，暗线相护',
-          next: 'zuan_5',
-        },
-        {
-          text: '暂缓接头，先把眼前目标料理干净',
-          next: 'zuan_5',
+          text: '查谁在炉外等候',
+          next: 'chapter1_choice1',
         },
       ],
     },
-    zuan_5: {
+    chapter2: {
+      kind: 'narration',
+      scene: 'teahouse',
+      chapter: '第二章 · 画笔的重量',
+      text: '「画」来试一支新笔，握了片刻便说太重。我原想说这是她自己要的东西，看她落笔时右手下意识一顿，便把那句话咽了回去。一个必须天天写家信的人，不能永远握着一件提醒她提防家人的器物。',
+      next: 'chapter2_scene',
+    },
+    chapter2_scene: {
       kind: 'narration',
       scene: 'armory',
-      chapter: '第三章 · 定局 · 一剑封喉',
-      text: '最终的目标已在掌握之中，剑铺炉火映着刃口寒光。你能动手绝不动口，出手便是必杀。同国的锤是你唯一交换情报的联络人，这安谧城中，你像一柄藏在剑铺里的暗刃，指向谁，谁便无声无息地倒下。',
-      next: 'zuan_6',
+      text: '夜里「锤」来铺子试音，把琵琶搁在案头。我们平日见面只交接任务，这次她却向我借一把刻名字的小刀。她想在乐坊的名册里留下自己的名字，哪怕哪天走了，也有人记得这里有个弹琴的人。我重新请「画」到铺子试笔，「锤」守在门外，琵琶弦难得安静。',
+      next: 'chapter2_visit',
     },
-    zuan_6: {
+    chapter2_visit: {
       kind: 'dialogue',
-      scene: 'armory',
+      speaker: 'painter',
+      mood: 'calm',
+      text: '我用这支笔写字时，也得知道里面装的是什么。',
+      next: 'chapter2_response',
+    },
+    chapter2_response: {
+      kind: 'dialogue',
       speaker: 'self',
+      mood: 'calm',
+      text: '重的不是笔，是你把所有人的命都算在一封差事上。',
+      next: 'chapter2_question',
+    },
+    chapter2_question: {
+      kind: 'dialogue',
+      speaker: 'painter',
       mood: 'cold',
-      text: '（你把最后一剑磨利，抬眼看向暗门方向，声音极低）名单核对无误，今夜动手。多余的话不必说，明日铺里照常打铁，谁也别看出破绽。',
+      text: '那我将条件写进约书，你们能否自己挑要接的事？',
+      next: 'chapter2_reply',
+    },
+    chapter2_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '我给你们做的东西，应当用来做你们自己想做的事。',
+      next: 'chapter2_answer',
+    },
+    chapter2_choice0: {
+      kind: 'narration',
+      text: '旧主断了铁料，我改向街坊收废铁维持炉火。',
+      next: 'chapter2_choice0_letter',
+    },
+    chapter2_choice0_letter: {
+      kind: 'narration',
+      scene: 'armory',
+      caption: '来信 · 「画」的亲笔手记',
+      text: '王妃从不夸我人物画得像。她指着满纸端正的五官，问我能不能凭这幅画认出一个背过身去的人。我赌气在院里坐了一整天，只画背影。送茶的宫人总用左肩抵门，浇花的人提水时手指会轻轻弹两下桶耳，而母亲走到门槛前，总有半步像是在等什么人。\n出质的诏书下来，教习拿来男子的衣裳，要求我把那些女儿家的小动作都藏好。我照着他的步子走了七趟，最后一趟在门槛前停住，他竟露出满意的神色。后来我想明白，他满意的是我看起来愿意服从，至于我像不像王子，恐怕从来没有人认真在意。\n出关那天我往车外看，熟悉的背影越来越小。我怀里揣着没有寄出的画，画上母亲等候的那半步仍留着空白。车夫怕我哭，给我一块带盐的糖，说人在路上失去水分容易病。我含了很久才尝出甜味，忽然想亲手给一个完全不相识的人画一幅画。\n到「安谧」以后我常在坊间写生。许多人以为这是被冷落的质子打发日子的闲情，其实我在记一个个将来愿不愿意替我作证的人。若我能认出他们背过身时的样子，或许有一天他们也会认出，我穿什么衣裳都还是我自己。',
+      next: 'chapter3',
+    },
+    chapter2_choice1: {
+      kind: 'narration',
+      text: '她留下第一封亲笔委托，三人第一次坐在一桌议价。',
+      next: 'chapter2_choice1_letter',
+    },
+    chapter2_choice1_letter: {
+      kind: 'narration',
+      scene: 'armory',
+      caption: '来信 · 「剑」的亲笔手记',
+      text: '师父教我练剑，最难的一课是在山道上走一百遍，每一趟都记下自己让过哪些人。我头两日记得极清楚，第三日却漏掉一个每天替我们劈柴的老人。我答辩说他从来不走在道中央，怎么能算我让过的人。师父反问我，若一个人一辈子都得先让你，你要到哪一天才看得见他。\n下山的时候，我带着一把铁剑和两套换洗衣裳。「虹」把自己的木剑倒插在竹篓里，一边走一边敲出奇怪的节拍。我总怕她撞着来往的人，不知不觉又把路中央的位置让给自己。是她从路边一团灌木里听见了细小的哭声。一个采笋人跌伤了脚，旁边每一双看起来走得很正的脚都错过了他。\n我们合力把人抬回村。主人家拿出仅剩的一壶酒，我坚持不肯收，妹妹却痛快地坐下喝了半杯。等到出村我才问她，明知那家人家境不好，怎么还敢受谢。她说如果我们什么都不要，伤者下回见到我们便只能一直低着头。半杯酒换得以后能平视相逢，是笔好买卖。\n我学武原是想把走歪的事情扶正，可天下的路并不都照山门的方向延伸。有人肯让我停下来听一会儿，已经是给我的第一份指点。',
+      next: 'chapter3',
+    },
+    chapter2_answer: {
+      kind: 'dialogue',
+      speaker: 'painter',
+      mood: 'cold',
+      text: '你若不愿接我的差事，可以当着我的面说。',
       options: [
         {
-          text: '探子与目标先后伏诛，剑铺查不出痕迹',
-          next: 'end_zuan_a',
+          text: '归还旧密令',
+          next: 'chapter2_choice0',
         },
         {
-          text: '与锤核对情报后分头行动，一同效命画',
-          next: 'end_zuan_b',
-        },
-        {
-          text: '嫌准备不足推迟任务，闭门磨剑再伺机',
-          next: 'end_zuan_c',
+          text: '陪世子改笔',
+          next: 'chapter2_choice1',
         },
       ],
     },
-    end_zuan_a: {
+    chapter3: {
+      kind: 'narration',
+      scene: 'armory',
+      chapter: '第三章 · 开炉的那一天',
+      text: '午后阳光照到铺门右侧，我脸上的旧疤在铜镜里格外清楚。过去我一直用头发挡着它，以为不被认出才能活下去。今日匠人们等我给新炉题名，我拿起铜笔，突然不想再写一个假名。',
+      next: 'chapter3_scene',
+    },
+    chapter3_scene: {
+      kind: 'narration',
+      scene: 'armory',
+      text: '从宫里来的人在门外催我作答。我先把铁匠学徒今天做坏的第一枚铜扣挂回墙上。人不是只配留下做对的东西，有些弯路也值得后来者看见。等候回音的人没有再催，「锤」在铺门口伸手接住了我递出的茶碗。',
+      next: 'chapter3_visit',
+    },
+    chapter3_visit: {
+      kind: 'dialogue',
+      speaker: 'drummer',
+      mood: 'calm',
+      text: '我替你守一日炉子如何？',
+      next: 'chapter3_response',
+    },
+    chapter3_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '炉火不能替我断一桩差事，搁久了铁也得坏。',
+      next: 'chapter3_question',
+    },
+    chapter3_question: {
+      kind: 'dialogue',
+      speaker: 'drummer',
+      mood: 'calm',
+      text: '那就把旧主写下的名号先放一放，你想留下哪一个？',
+      next: 'chapter3_reply',
+    },
+    chapter3_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'cold',
+      text: '我接谁的活，由我自己开口。',
+      next: 'last_scene',
+    },
+    last_scene: {
+      kind: 'narration',
+      text: '学徒从灰里拣出一块已经烧得走样的铁，没人认得它先前是门环、剑格还是牢里的锁。他想把它扔到废料筐里，我叫他停一停，用钳子夹住冷端，仔细听它在砧上敲出的声音。铁还好，旧形状才是回不来了。来催差的使者在门口站得不耐烦，终于自己跨进铺门，说上头只问我还认不认那枚铜扣。我看看学徒，他以为我又要把他支开，连手里的点心都来不及包好。我把空炉台让给他，叫他把手上这件活好好做完。今日要答应谁、拒绝谁，我都想让他亲耳听一次。',
+      next: 'chapter3_answer',
+    },
+    chapter3_choice0: {
       kind: 'ending',
       scene: 'armory',
-      text: '【结局 · 一剑封喉】\n探子与目标先后伏诛，剑铺上下查不出半点痕迹。你武功高强，能动手绝不动口，独来独往，话少而一针见血。同国的锤是你唯一交换情报的联络人；这安谧城中，你像一柄藏在剑铺里的暗刃，指向谁，谁便无声无息地倒下去。',
+      caption: '结局 · 接受世子委托',
+      text: '「画」把有拒绝权的约书带回故国，我在城南替她维系自愿留下的耳目。第一笔报酬换来一炉上好的铁。',
     },
-    end_zuan_b: {
-      kind: 'ending',
-      scene: 'brothel',
-      text: '【结局 · 暗线相护】\n你与锤核对情报后分头行动，今夜任务圆满。两人后来一同效命质子画，借她在安谧的身份铺开情报网。你依旧寡言，她依旧伶牙俐齿；剑铺与画舫之间，一条隐蔽的暗线，替画传回一桩桩朝堂消息。',
-    },
-    end_zuan_c: {
+    chapter3_choice1: {
       kind: 'ending',
       scene: 'armory',
-      text: '【结局 · 匠人底线】\n你推迟任务，只因为剑未磨利、准备不足。讨厌做无意义的事，是你的规矩；刺杀亦不例外。你闭门磨剑，把该传的情报留到次日。刺客的身份藏得极深，而这柄尚未出鞘的剑，比任何人都更有耐心。',
+      caption: '结局 · 断开旧主',
+      text: '我把旧扣原样归还，从此只接肯留下姓名的活。「锤」时常来吃点心，终于不用再约暗号。',
     },
+    chapter3_choice2: {
+      kind: 'ending',
+      scene: 'armory',
+      caption: '结局 · 跟随质子归国',
+      text: '过境时我填的身份是匠人。那支能写家书的笔由「画」自己收着，而我带的是新铺子第一块门牌。',
+    },
+    chapter3_answer: {
+      kind: 'dialogue',
+      speaker: 'drummer',
+      mood: 'calm',
+      text: '既然你已经开口，剩下那句也一并说完吧。',
+      options: [
+        {
+          text: '接受世子委托',
+          next: 'chapter3_choice0',
+        },
+        {
+          text: '断开旧主',
+          next: 'chapter3_choice1',
+        },
+        {
+          text: '跟随质子归国',
+          next: 'chapter3_choice2',
+        },
+      ],
+    },
+  },
+  endingNotes: {
+    chapter1_choice0:
+      '送铜扣的孩子后来回来做学徒，我给他的第一份活是修好自己家的门环。',
+    chapter1_choice1:
+      '那份早已撤销的图样归了档，活着的人终于不用再替一张旧纸等死。',
+    chapter2_choice0: '街坊捐来的废铁熔成了第一炉新剪，几户人家轮着来磨。',
+    chapter2_choice1: '世子寄回的第一张收据，正是用那支试过三次重量的笔签的。',
   },
 }

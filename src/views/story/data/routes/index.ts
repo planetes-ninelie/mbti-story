@@ -1,4 +1,4 @@
-// 由 scripts/demo-data.mjs 从参考 Demo 生成。
+// 由 scripts/demo-data.mjs 从角色设定与剧本生成。
 import type { CharacterId, Story } from '../../types.ts'
 export const stories = {
   vessel: () => import('./vessel.ts').then((module) => module.story),

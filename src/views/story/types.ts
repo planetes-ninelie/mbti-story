@@ -21,6 +21,7 @@ interface Passage {
   text: string
   scene?: SceneId
   chapter?: string
+  caption?: string
 }
 type Continuation =
   | { next: string; options?: never }
@@ -38,15 +39,7 @@ export type StoryNode =
 export interface Story {
   start: string
   nodes: Record<string, StoryNode>
-}
-
-export interface MusicProfile {
-  scale: readonly number[]
-  tempo: number
-  pad: number
-  melody: number
-  wave: OscillatorType
-  padGain: number
+  endingNotes?: Record<string, string>
 }
 
 export interface VoiceProfile {

@@ -42,7 +42,7 @@ watch(
 
 function onError(event: Event) {
   if (event.target instanceof HTMLImageElement)
-    failed.value.add(event.target.src)
+    failed.value.add(event.target.getAttribute('src') ?? '')
 }
 </script>
 

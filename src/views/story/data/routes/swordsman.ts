@@ -1,106 +1,267 @@
-// 由 scripts/demo-data.mjs 从参考 Demo 生成。
+// 由 scripts/demo-data.mjs 从角色设定与剧本生成。
 import type { Story } from '../../types.ts'
 export const story: Story = {
-  start: 'jian_1',
+  start: 'chapter1',
   nodes: {
-    jian_1: {
+    chapter1: {
       kind: 'narration',
-      scene: 'road',
-      chapter: '第一章 · 入局 · 小镇客栈',
-      text: '山下小镇，铁剑负背。龙须高马尾随风，右嘴角那颗食禄痣沉静醒目。你带着虹下山闯荡，一路行侠仗义。镇口哭声传来，你按住剑柄，循声而去——客栈掌柜正哭诉被恶少勒索。你刚要出手，虹已经一拳把人砸翻在地，结果砸错了人。骨在旁看热闹不嫌事大，你抚额。',
-      next: 'jian_2',
+      scene: 'teahouse',
+      chapter: '第一章 · 被误认的一拳',
+      text: '我从山下走到客栈时，正见一个戴斗笠的人把掌柜按到漏雨的桌边。我一步踏进去，他已经侧身避开，倒是店里的小二护在他身前。我手里的铁剑还裹着布，可众人看我的眼神已经变了。',
+      next: 'memory',
     },
-    jian_2: {
-      kind: 'dialogue',
-      scene: 'road',
-      speaker: 'rainbow',
-      mood: 'plead',
-      text: '（虹吐了吐舌头，慌忙赔笑）哥，我、我力气没收住……这位大侠，真对不住啊。',
-      options: [
-        {
-          text: '先赔礼认错，再顺藤摸瓜查明真正的恶少',
-          next: 'jian_3',
-        },
-        {
-          text: '把欺压百姓的真凶扭送官府，按规矩来',
-          next: 'jian_3',
-        },
-        {
-          text: '追上凑热闹的骨，三人结伴把这事管到底',
-          next: 'jian_3',
-        },
-      ],
-    },
-    jian_3: {
+    memory: {
       kind: 'narration',
-      scene: 'palace',
-      chapter: '第二章 · 波澜 · 权贵牵线',
-      text: '顺着恶少往上查，线索竟牵出王府家奴。你把人押到官府，案卷层层上递，几位豪门大人先后派人来说情压案。你察觉这市井背后站着的，是你一柄铁剑未必劈得动的权贵。虹和骨却越闹越起劲。',
-      next: 'jian_4',
+      text: '师父教我练剑，最难的一课是在山道上走一百遍，每一趟都记下自己让过哪些人。我头两日记得极清楚，第三日却漏掉一个每天替我们劈柴的老人。我答辩说他从来不走在道中央，怎么能算我让过的人。师父反问我，若一个人一辈子都得先让你，你要到哪一天才看得见他。\n下山的时候，我带着一把铁剑和两套换洗衣裳。「虹」把自己的木剑倒插在竹篓里，一边走一边敲出奇怪的节拍。我总怕她撞着来往的人，不知不觉又把路中央的位置让给自己。是她从路边一团灌木里听见了细小的哭声。一个采笋人跌伤了脚，旁边每一双看起来走得很正的脚都错过了他。\n我们合力把人抬回村。主人家拿出仅剩的一壶酒，我坚持不肯收，妹妹却痛快地坐下喝了半杯。等到出村我才问她，明知那家人家境不好，怎么还敢受谢。她说如果我们什么都不要，伤者下回见到我们便只能一直低着头。半杯酒换得以后能平视相逢，是笔好买卖。\n我学武原是想把走歪的事情扶正，可天下的路并不都照山门的方向延伸。有人肯让我停下来听一会儿，已经是给我的第一份指点。',
+      caption: '旧事 · 我的记忆',
+      next: 'chapter1_scene',
     },
-    jian_4: {
-      kind: 'dialogue',
-      scene: 'palace',
-      speaker: 'umbrella',
-      mood: 'smile',
-      text: '（伞闻报赶来，含笑打圆场）家奴失礼，本王自会管束。这位大侠初来乍到，不知城中水深浅，何必为几个泼皮坏了江湖和气？真要论公道，这城里的公道，可不是拳头能讲清的。',
-      options: [
-        {
-          text: '不接受私了，盯着这股权贵势力查到底',
-          next: 'jian_5',
-        },
-        {
-          text: '先保下虹与骨，避免两人卷入深仇',
-          next: 'jian_5',
-        },
-        {
-          text: '按规矩递状纸，相信官府能给百姓交代',
-          next: 'jian_5',
-        },
-      ],
-    },
-    jian_5: {
+    chapter1_scene: {
       kind: 'narration',
-      scene: 'road',
-      chapter: '第三章 · 定局 · 剑指不平',
-      text: '说情的人越来越多，被勒索的掌柜却仍跪在镇口。你握剑的手稳如磐石——你下山本就是为打抱不平，危机察觉得再快，若退一步，寻常百姓便再无依靠。该为这口剑，做个了断了。',
-      next: 'jian_6',
+      scene: 'teahouse',
+      text: '我把剑放到门外，重新听了一遍事情的经过。脚夫被多收檐下钱，「骨」拿自己当饵才讨到旧价牌。「虹」替我数完该退的铜钱，留下最后一枚，叫我自己交给那个方才被吓哭的小孩子。「骨」向我扬扬手里那个已经湿透的烧饼，肚子很不争气地叫了一声。',
+      next: 'chapter1_visit',
     },
-    jian_6: {
+    chapter1_visit: {
       kind: 'dialogue',
-      scene: 'road',
+      speaker: 'wanderer',
+      mood: 'calm',
+      text: '少侠的拳快是快，能不能让我的烧饼先躲一下？',
+      next: 'chapter1_response',
+    },
+    chapter1_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '这饼的账我赔，能否再叫方才跑掉的小二回来？',
+      next: 'chapter1_question',
+    },
+    chapter1_question: {
+      kind: 'dialogue',
       speaker: 'wanderer',
       mood: 'smile',
-      text: '（骨晃晃斗笠，率先走出几步）走，查那恶少背后的靠山！我最爱掀这种大人物的底。你俩一个出剑一个出力，我出主意，正好凑一桌。……你这脸色，不会是想认怂吧？',
+      text: '他怕少侠也认定掌柜有理，肯收了拳头再听他说么？',
+      next: 'chapter1_reply',
+    },
+    chapter1_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'soft',
+      text: '是我误会了你，这回让我把话听完。',
+      next: 'chapter1_answer',
+    },
+    chapter1_choice0: {
+      kind: 'narration',
+      text: '脚夫们把沿路相同的收费点画成一张草图。',
+      next: 'chapter1_choice0_letter',
+    },
+    chapter1_choice0_letter: {
+      kind: 'narration',
+      scene: 'brothel',
+      caption: '来信 · 「骨」的亲笔手记',
+      text: '我头一回上通缉榜，是被人画错了斗笠。榜上的人把宽帽檐戴得端端正正，我却总爱向左边歪一点，因为右眼上方有个破洞，下雨时雨珠会刚好顺着睫毛滚下来。我在榜前看了很久，旁边的面摊老板认出我，悄悄塞来一团补帽子的油纸。他问我偷了什么。我说一口锅，他便点点头，好像完全懂得一个游侠为什么非得偷锅。\n其实那锅是客栈用来给脚夫们煮粥的。掌柜收了十家的米，煮出来的粥却能照见屋梁。我提着锅一路跑到县衙门前，想着让大家都看看锅底下那薄薄的一层。可真正等着喝粥的人也跟着我跑，有个孩子跑掉了鞋，追到县衙时粥已经凉透。我讨了个响亮的说法，那孩子却饿着肚子走了半条街。\n后来我特意回去还鞋。孩子已经不认得我，只问我能不能变一个把铜钱从右耳朵掏出来的戏法。我在街边学了一下午，最后还是面摊老板替我用袖子遮了一下才变成功。那一刻的笑声比整座县城看我揭穿掌柜时的喝彩都好听。\n我的仇家确实不少，记得我真模样的人也总比榜上画得多。每次准备再闹一次大笑话，我会先摸摸自己兜里，有没有够买一双小鞋的钱。',
+      next: 'chapter2',
+    },
+    chapter1_choice1: {
+      kind: 'narration',
+      text: '被冤的摆渡人愿意出面，但要我答应当面认错。',
+      next: 'chapter1_choice1_letter',
+    },
+    chapter1_choice1_letter: {
+      kind: 'narration',
+      scene: 'brothel',
+      caption: '来信 · 「虹」的亲笔手记',
+      text: '我和哥哥初遇的那一天，雪把脚印盖得太快，我走几步就忘记自己从哪条巷子出来。最冷的时候我听见有人切萝卜，刀下每切一声，就有一小块雪从屋檐掉下来。我蹲在檐底数到了十九，以为第二十声便能闻见汤味。没想到先闻见的是一条带着草木气息的旧围巾。\n那条围巾是哥哥的，汤却是他拿刚买的鞋垫同人换的。许多年里他一直说那鞋垫本就不合脚，我也一直假装相信。山上过冬的头一年，我偷偷自己缝了一双，把边缘缝反了，只好塞进一只旧鼓里。等下山去找，鼓皮已经潮坏，里面只剩两团软软的棉絮。\n人们都说我运气好。我走山路时木剑恰巧勾住树杈，替我挡下滚石；我在河边打水，水桶恰好撞开一个暗流，把别人的行囊送回岸边。可我记得的好运不是这些，是我在数第二十声的时候，还真有人肯停下脚步，替一个陌生孩子把鞋垫换成热汤。\n所以我喜欢收各种无用的小玩意。少一只角的木马、系不上头发的短绳、颜色难看的小石子，只要有人说送给我，我就留着。谁知道哪一天，这件无用的小东西会变成另一个人愿意认得我的理由。',
+      next: 'chapter2',
+    },
+    chapter1_answer: {
+      kind: 'dialogue',
+      speaker: 'wanderer',
+      mood: 'smile',
+      text: '你肯把剑放下，我倒愿意给你讲讲这间客栈的规矩。',
       options: [
         {
-          text: '无奈摇头，却还是跟上这对活宝结伴而行',
-          next: 'end_jian_a',
+          text: '留在客栈退钱',
+          next: 'chapter1_choice0',
         },
         {
-          text: '独自直面权贵，为寻常百姓把这口剑磨下去',
-          next: 'end_jian_b',
-        },
-        {
-          text: '拉着兄妹二人按规矩告官，一条路走到底',
-          next: 'end_jian_c',
+          text: '去渡口寻苦主',
+          next: 'chapter1_choice1',
         },
       ],
     },
-    end_jian_a: {
-      kind: 'ending',
+    chapter2: {
+      kind: 'narration',
+      scene: 'brothel',
+      chapter: '第二章 · 一个人的酒钱',
+      text: '黄昏我第三次去画舫找妹妹。管事甚至给我备好了热饭，说他们两个去楼上教人认账。我才知道「虹」这些天扮作贪玩的酒客，是为了替一个不会写字的乐工取回扣下来的工钱。',
+      next: 'chapter2_scene',
+    },
+    chapter2_scene: {
+      kind: 'narration',
       scene: 'road',
-      text: '【结局 · 三人同行】\n误会解开，你、骨、虹结为同道。你行侠仗义，察觉危机最快；骨天马行空出主意；虹力气奇大兜底。江湖路远，你这一路再不是孤剑单影，只是总免不了要去把两个惹事的家伙从酒馆里捞出来。',
+      text: '我心里仍有怨气，觉得她总不肯事先告诉我。回去路上她递来一根筷子，说若什么都要我挡在前面，当初带她上山学武又是为什么。我把剩下那根筷子递给她，陪她在岸边待到潮水退去。妹妹学我的样子把剑搁到门外，认真得让我没法再拿大哥的架子。',
+      next: 'chapter2_visit',
     },
-    end_jian_b: {
-      kind: 'ending',
-      scene: 'palace',
-      text: '【结局 · 剑指权贵】\n一桩客栈勒索牵出王府家奴，你看清市井恶少背后站着的是哪一层权贵。你依旧按规矩办事，却不再天真地以为一纸官牒能压住所有不公。铁剑在背，你准备为寻常百姓，把这口剑一直磨下去。',
+    chapter2_visit: {
+      kind: 'dialogue',
+      speaker: 'rainbow',
+      mood: 'calm',
+      text: '哥，我不是不想让你来，我只是想先自己做成一回。',
+      next: 'chapter2_response',
     },
-    end_jian_c: {
-      kind: 'ending',
+    chapter2_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '看你平安我才敢说，那夜我确实有些生气。',
+      next: 'chapter2_question',
+    },
+    chapter2_question: {
+      kind: 'dialogue',
+      speaker: 'rainbow',
+      mood: 'plead',
+      text: '是怕我弄坏事情，还是怕我再也不来找你帮忙？',
+      next: 'chapter2_reply',
+    },
+    chapter2_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'soft',
+      text: '我担心的是你有一天连委屈也不肯告诉我。',
+      next: 'chapter2_answer',
+    },
+    chapter2_choice0: {
+      kind: 'narration',
+      text: '她认出当铺里乐工的旧琴，追回了最后一笔欠薪。',
+      next: 'chapter2_choice0_letter',
+    },
+    chapter2_choice0_letter: {
+      kind: 'narration',
       scene: 'road',
-      text: '【结局 · 江湖结伴】\n你嘴上嫌骨胡闹，心里却认了这个不打不相识的朋友。虹和他凑在一起就有一堆鬼点子，你每次黑脸抓人，抓着抓着连青楼伙计都跟你熟了。渐渐地，你自己也会跟着他们去喝一杯——侠客的江湖，原来也有热闹。',
+      caption: '来信 · 「锤」的亲笔手记',
+      text: '教我弹第一支曲的先生只剩三根能使力的手指。他总说一支曲只要有三个音弹得对，剩下的可以请观众用耳朵替你补完。我当然不服，悄悄学了城里最有名的曲谱，练得指甲剥去一层，登台时从头到尾一音不错，台下却只有倒茶的声音。\n先生让我下台去看看听曲的人。坐在最边上的船妇并非不想听，她一直盯着漏雨的窗沿，怕弄湿了怀中的账本；中间的脚夫往门口望，是在等一个迟到的同伴；打扮得最体面的那位客人，甚至刚刚收到了家里的丧信。我只顾把自己的曲弹对，却没有留出一个音让别人走进来。\n第二次上台我把中段放慢了半拍。船妇用手肘挪开茶盏，脚夫的同伴正巧在那一拍跨进门，最后那位客人低着头落了一滴泪。我没有因此成为了不起的乐师，只是从那天起，知道同一桌人原来能听见截然不同的曲。\n后来有人重金买我一双听得准的耳朵，叫我把席间的每句话都带回去。我答应过一些事，也因此欠过一些人。每当夜深收琵琶，总能想起先生那三根手指，他教的是让我听见旁人，可从没教我该把听见的每一句话卖给谁。',
+      next: 'chapter3',
     },
+    chapter2_choice1: {
+      kind: 'narration',
+      text: '他第一次独自念出账上的数，我只替他扶住摇晃的桌脚。',
+      next: 'chapter2_choice1_letter',
+    },
+    chapter2_choice1_letter: {
+      kind: 'narration',
+      scene: 'road',
+      caption: '来信 · 「钻」的亲笔手记',
+      text: '我的铺子开张时只接到一桩生意，是修一把断在中间的剪子。来客把两半剪子包在同一块布里，嘴上却说得极硬，说若修不好便罢了，不过两文钱的东西。我看断口已磨光，知道她把这东西来回拿出来看了许多次，才有今日这副若无其事的样子。\n我忙了一个下午，仍看得见接缝。她来取货时我把剪子藏进抽屉，想退她的钱，她却偏要看。她试着剪开一截粗线，忽然笑了，说先夫过去用它给孩子裁衣，总说它太钝，若修到一点痕也没有，倒不像原来的了。\n过了许久我才知道，她之所以肯走进一家没人光顾的新铺子，是因为看见我右脸上的疤。她说脸上的旧伤尚且能带着过日子，剪子上留一道印又有什么要紧。从那以后铺子里的旧物我都多问一句，这一道旧痕，客人究竟要不要留。\n后来来找我的人越来越少提剪子，只要我交出一件看不到来处的成品。我接过一些，也拒过一些，唯有那张两文钱的收条一直压在炉砖底下。有人拿来再贵重的铁，若先要我把收条扔进炉火，我都得想想这桩生意究竟要买走什么。',
+      next: 'chapter3',
+    },
+    chapter2_answer: {
+      kind: 'dialogue',
+      speaker: 'rainbow',
+      mood: 'plead',
+      text: '你有委屈也能跟我讲，不能每次都只问我疼不疼。',
+      options: [
+        {
+          text: '让妹妹领队查账',
+          next: 'chapter2_choice0',
+        },
+        {
+          text: '陪乐工上堂',
+          next: 'chapter2_choice1',
+        },
+      ],
+    },
+    chapter3: {
+      kind: 'narration',
+      scene: 'road',
+      chapter: '第三章 · 剑留鞘中',
+      text: '郊外茶棚的匾额重新挂起来，而我的名字被错写成了恩公。真正找出账簿的人正蹲在河边洗筷子，真正冒险说出实话的人还在棚里擦桌子。我取下匾，问他们愿不愿换几个字。',
+      next: 'chapter3_scene',
+    },
+    chapter3_scene: {
+      kind: 'narration',
+      scene: 'pavilion',
+      text: '「骨」拿炭条写下“坐下听完”四字，妹妹笑得直不起腰。偏偏是这块歪匾叫我记起师父下山前说的话，出剑之前先看看自己的影子有没有挡住身后的人。妹妹指着匾额钉孔旁边空下的木头，那里原来打算刻我的名字。',
+      next: 'chapter3_visit',
+    },
+    chapter3_visit: {
+      kind: 'dialogue',
+      speaker: 'rainbow',
+      mood: 'calm',
+      text: '匾上要是只有你的名字，你自己看了也别扭吧？',
+      next: 'chapter3_response',
+    },
+    chapter3_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '匾上的墨还湿，要加名字，写满这张桌的人也未必够。',
+      next: 'chapter3_question',
+    },
+    chapter3_question: {
+      kind: 'dialogue',
+      speaker: 'rainbow',
+      mood: 'calm',
+      text: '那就别写名字了，写一句以后还用得上的话。',
+      next: 'chapter3_reply',
+    },
+    chapter3_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '这趟江湖，我想学的功夫还有许多。',
+      next: 'last_scene',
+    },
+    last_scene: {
+      kind: 'narration',
+      text: '有人带着受伤的孩子进茶棚，坚持要我在新匾下替他们分个输赢。孩子却一边哭一边想伸手够桌上那只烧饼，我掰成两半递给他，才听懂他怕的是父亲为他跟人再打一架。我从前很以为侠客便该永远比旁人先站起来。如今坐到矮凳上，反倒头一回能同这个孩子平视。妹妹把剑架移得远了些，「骨」索性给挤在门外的人每人搬了一条凳。人齐了，门口仍留着一条谁都可以自己离开的路。我低头摸了摸腕上当日误伤店小二留下的一道痕，决定把它记得久一些。',
+      next: 'chapter3_answer',
+    },
+    chapter3_choice0: {
+      kind: 'ending',
+      scene: 'pavilion',
+      caption: '结局 · 创办渡口公堂',
+      text: '茶棚每旬开一次公议，我照旧把剑留在门口。第一个站起来说话的人是当年不敢抬头的小二。',
+    },
+    chapter3_choice1: {
+      kind: 'ending',
+      scene: 'pavilion',
+      caption: '结局 · 重走山路',
+      text: '我和妹妹回山探师，讲了整整一夜这场没拔剑的胜仗。师父只问那个烧饼最后好不好吃。',
+    },
+    chapter3_choice2: {
+      kind: 'ending',
+      scene: 'pavilion',
+      caption: '结局 · 同行江湖',
+      text: '「骨」在城外等我们，斗笠上多了一张自写的价牌。此后我们到哪里，都先坐下来听完当地人的话。',
+    },
+    chapter3_answer: {
+      kind: 'dialogue',
+      speaker: 'rainbow',
+      mood: 'calm',
+      text: '那四个字写得是真丑，不过很适合我们三个。',
+      options: [
+        {
+          text: '创办渡口公堂',
+          next: 'chapter3_choice0',
+        },
+        {
+          text: '重走山路',
+          next: 'chapter3_choice1',
+        },
+        {
+          text: '同行江湖',
+          next: 'chapter3_choice2',
+        },
+      ],
+    },
+  },
+  endingNotes: {
+    chapter1_choice0:
+      '那张脚夫合画的草图后来传回师门，上面有十七处已退还茶钱的记号。',
+    chapter1_choice1: '过渡口时摆渡人冲我挥了挥手，这回肯让我自己付船钱。',
+    chapter2_choice0: '妹妹把赎回的琴背了一程，到了坡顶才肯叫我帮她一把。',
+    chapter2_choice1:
+      '我在公堂上扶过的那张桌子换了新脚，乐工说他如今站得稳了。',
   },
 }

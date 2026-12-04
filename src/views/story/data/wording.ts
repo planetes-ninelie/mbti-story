@@ -1,4 +1,4 @@
-// 由 scripts/demo-data.mjs 从参考 Demo 生成。
+// 由 scripts/demo-data.mjs 从角色设定与剧本生成。
 export const nations = ['安谧', '提艾']
 export const names = [
   '瓶',

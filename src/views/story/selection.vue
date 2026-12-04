@@ -11,11 +11,11 @@
           <StoryImage
             class="character-card__image"
             :src="avatars[character.id]"
-            :placeholder="character.name"
+            :placeholder="`「${character.name}」`"
             :loading="index < 4 ? 'eager' : 'lazy'"
           />
           <div class="character-card__label">
-            <strong>{{ character.name }}</strong>
+            <strong>「{{ character.name }}」</strong>
             <span>{{ character.mbti }}</span>
           </div>
         </RouterLink>
@@ -32,18 +32,20 @@ import StoryImage from './components/story-image.vue'
 
 <style scoped lang="scss">
 .story-picker {
-  min-height: 100dvh;
-  padding: max(28px, env(safe-area-inset-top, 0px))
-    max(16px, env(safe-area-inset-right, 0px))
-    max(32px, env(safe-area-inset-bottom, 0px))
-    max(16px, env(safe-area-inset-left, 0px));
-  background: #101116;
-  color: #f1e8d4;
-  font-family: KaiTi, STKaiti, 'Noto Serif SC', serif;
+  height: 100%;
+  overflow-y: auto;
+  padding: max(26px, env(safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px))
+    max(40px, env(safe-area-inset-bottom, 0px))
+    max(18px, env(safe-area-inset-left, 0px));
+  background: #0a0a0f;
 
   h1 {
-    margin: 0 0 24px;
-    font-size: 28px;
+    margin: 0 0 22px;
+    color: #e6d8b8;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 6px;
     text-align: center;
   }
 }
@@ -52,60 +54,67 @@ import StoryImage from './components/story-image.vue'
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  max-width: 920px;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .character-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   overflow: hidden;
+  padding: 14px 10px 12px;
   color: inherit;
-  background: #1d1e25;
-  border: 1px solid color-mix(in srgb, var(--character-color) 58%, #29262a);
-  border-radius: 8px;
+  background: rgb(30 30 40 / 55%);
+  border: 1px solid color-mix(in srgb, var(--character-color) 33%, transparent);
+  border-radius: 12px;
   text-decoration: none;
 
-  &:hover,
   &:focus-visible {
-    border-color: var(--character-color);
-    outline-color: #f1e8d4;
+    outline-color: #e6d8b8;
   }
   &__image {
     display: grid;
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 25%);
   }
   &__label {
-    padding: 10px 8px 12px;
+    display: grid;
     text-align: center;
-  }
-  strong,
-  span {
-    display: block;
-  }
-  strong {
-    font-size: 21px;
-  }
-  span {
-    margin-top: 3px;
-    font:
-      12px system-ui,
-      sans-serif;
-    color: #d3cfca;
+
+    strong {
+      color: #f0ddb9;
+      font-size: 19px;
+      letter-spacing: 3px;
+    }
+    span {
+      margin-top: 3px;
+      color: #aaa;
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
   }
 }
 
-@media (min-width: 680px) {
-  .character-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+@media (hover: hover) {
+  .character-card:hover {
+    background: rgb(60 50 70 / 70%);
   }
-  .story-picker h1 {
-    font-size: 36px;
-    margin-bottom: 30px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .character-card {
+    transition:
+      background-color 0.3s,
+      transform 0.3s;
+  }
+  .character-card:hover {
+    transform: translateY(-4px);
   }
 }
 </style>

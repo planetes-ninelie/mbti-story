@@ -1,106 +1,265 @@
-// 由 scripts/demo-data.mjs 从参考 Demo 生成。
+// 由 scripts/demo-data.mjs 从角色设定与剧本生成。
 import type { Story } from '../../types.ts'
 export const story: Story = {
-  start: 'hong_1',
+  start: 'chapter1',
   nodes: {
-    hong_1: {
+    chapter1: {
       kind: 'narration',
       scene: 'road',
-      chapter: '第一章 · 入局 · 山道结伴',
-      text: '山道上，你用筷子半卷着天生卷发，木剑背在身后，犬牙露着，一路蹦蹦跳跳跟在哥哥剑身后。风把卷毛吹得乱糟糟，你却浑不在意，正琢磨今晚去哪座镇子凑热闹。刚下山那会儿你快冻死在寒冬里，是剑把你认作了妹妹。',
-      next: 'hong_2',
+      chapter: '第一章 · 那碗热汤',
+      text: '路边的馄饨摊换了新招牌，汤里仍然只舍得放三粒葱花。我小时候快冻僵的那个冬日，哥哥也是把葱花全拨给我。如今他困在客栈里赔礼，我只好把两碗馄饨叠着端走，半路还空出一只手接住翻倒的桌子。',
+      next: 'memory',
     },
-    hong_2: {
+    memory: {
+      kind: 'narration',
+      text: '我和哥哥初遇的那一天，雪把脚印盖得太快，我走几步就忘记自己从哪条巷子出来。最冷的时候我听见有人切萝卜，刀下每切一声，就有一小块雪从屋檐掉下来。我蹲在檐底数到了十九，以为第二十声便能闻见汤味。没想到先闻见的是一条带着草木气息的旧围巾。\n那条围巾是哥哥的，汤却是他拿刚买的鞋垫同人换的。许多年里他一直说那鞋垫本就不合脚，我也一直假装相信。山上过冬的头一年，我偷偷自己缝了一双，把边缘缝反了，只好塞进一只旧鼓里。等下山去找，鼓皮已经潮坏，里面只剩两团软软的棉絮。\n人们都说我运气好。我走山路时木剑恰巧勾住树杈，替我挡下滚石；我在河边打水，水桶恰好撞开一个暗流，把别人的行囊送回岸边。可我记得的好运不是这些，是我在数第二十声的时候，还真有人肯停下脚步，替一个陌生孩子把鞋垫换成热汤。\n所以我喜欢收各种无用的小玩意。少一只角的木马、系不上头发的短绳、颜色难看的小石子，只要有人说送给我，我就留着。谁知道哪一天，这件无用的小东西会变成另一个人愿意认得我的理由。',
+      caption: '旧事 · 我的记忆',
+      next: 'chapter1_scene',
+    },
+    chapter1_scene: {
+      kind: 'narration',
+      scene: 'teahouse',
+      text: '被救的乐工说我运气好，却把一张抵押琴的红票攥得紧紧的。若这也叫运气，那好些人的运气实在太坏。我问他是不是想把琴赎回来，他犹豫良久，先问我会不会嫌弃他只会弹一支曲子。「骨」在摊子对面翻过一只酒壶，轻轻敲出小鼓点，给那位乐工打气。',
+      next: 'chapter1_visit',
+    },
+    chapter1_visit: {
       kind: 'dialogue',
-      scene: 'brothel',
+      speaker: 'wanderer',
+      mood: 'calm',
+      text: '要是把十个空酒壶排起来，老板猜你欠他多少钱？',
+      next: 'chapter1_response',
+    },
+    chapter1_response: {
+      kind: 'dialogue',
       speaker: 'self',
-      mood: 'plead',
-      text: '（酒馆里，你和骨又闹着要去听曲。剑黑着脸推门进来抓人，青楼熟客探头跟他打招呼。你躲在骨身后探出脑袋）哥，就一杯！喝完我就回去练剑！……骨哥说那边新来个弹琵琶的，可好听了。',
-      options: [
-        {
-          text: '乖乖收声，跟哥哥回去练功',
-          next: 'hong_3',
-        },
-        {
-          text: '再赖一杯，鼓着腮帮讨价还价',
-          next: 'hong_3',
-        },
-        {
-          text: '拉骨凑一起，琢磨个教训镇上恶霸的新点子',
-          next: 'hong_3',
-        },
-      ],
+      mood: 'calm',
+      text: '他要是真能算出我们欠多少，这乐工的工钱他也早该算出来了。',
+      next: 'chapter1_question',
     },
-    hong_3: {
-      kind: 'narration',
-      scene: 'road',
-      chapter: '第二章 · 波澜 · 好运与护短',
-      text: '你们一行人在镇上落脚，你凭着一身怪力和离谱的运气，几次莫名其妙躲过危机：横梁塌了你正好躲开，恶犬扑来被你一胳膊扫开。只是有人酒后拿话编排你哥哥剑，你当场就翻了脸——骂谁都可以，骂你哥，会死得很惨。',
-      next: 'hong_4',
-    },
-    hong_4: {
+    chapter1_question: {
       kind: 'dialogue',
-      scene: 'road',
-      speaker: 'swordsman',
-      mood: 'soft',
-      text: '（剑按住你要冲出去的肩膀，眉头微皱）虹，够了。你力气大，真动手要出人命。受两句闲言不碍事，别为我惹上不能收场的仇家。……你护着我，我都知道，可你也得顾着自己。',
-      options: [
-        {
-          text: '咽下火气，听哥哥的话收手',
-          next: 'hong_5',
-        },
-        {
-          text: '暗地记下那人，找机会替哥哥出口气',
-          next: 'hong_5',
-        },
-        {
-          text: '拽上骨，两个人一起想个不伤人的教训法子',
-          next: 'hong_5',
-        },
-      ],
-    },
-    hong_5: {
-      kind: 'narration',
-      scene: 'road',
-      chapter: '第三章 · 定局 · 体术担当',
-      text: '镇上恶霸又来欺压摊贩，这一回再躲不开。剑术你只是平平，可真到搏命，你一双拳头比木剑还管用。幸运值再高，也不能总靠躲；你攥紧木剑，准备站到哥哥身边，把这恶徒拦下来。',
-      next: 'hong_6',
-    },
-    hong_6: {
-      kind: 'dialogue',
-      scene: 'road',
       speaker: 'wanderer',
       mood: 'smile',
-      text: '（骨凑过来压低声音）我有个主意：咱们先扮作被欺负的客商，引恶霸上门，你再一板子把他拍翻。保证他丢人丢到姥姥家。怎么样，敢不敢跟我配合？',
+      text: '人家倒怕自己只会一支曲，不值得你替他出头。',
+      next: 'chapter1_reply',
+    },
+    chapter1_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '会一支就够了，我连一支都不会呢。',
+      next: 'chapter1_answer',
+    },
+    chapter1_choice0: {
+      kind: 'narration',
+      text: '琴腹夹着乐工自己写的账，能证明工钱被扣。',
+      next: 'chapter1_choice0_letter',
+    },
+    chapter1_choice0_letter: {
+      kind: 'narration',
+      scene: 'brothel',
+      caption: '来信 · 「骨」的亲笔手记',
+      text: '我头一回上通缉榜，是被人画错了斗笠。榜上的人把宽帽檐戴得端端正正，我却总爱向左边歪一点，因为右眼上方有个破洞，下雨时雨珠会刚好顺着睫毛滚下来。我在榜前看了很久，旁边的面摊老板认出我，悄悄塞来一团补帽子的油纸。他问我偷了什么。我说一口锅，他便点点头，好像完全懂得一个游侠为什么非得偷锅。\n其实那锅是客栈用来给脚夫们煮粥的。掌柜收了十家的米，煮出来的粥却能照见屋梁。我提着锅一路跑到县衙门前，想着让大家都看看锅底下那薄薄的一层。可真正等着喝粥的人也跟着我跑，有个孩子跑掉了鞋，追到县衙时粥已经凉透。我讨了个响亮的说法，那孩子却饿着肚子走了半条街。\n后来我特意回去还鞋。孩子已经不认得我，只问我能不能变一个把铜钱从右耳朵掏出来的戏法。我在街边学了一下午，最后还是面摊老板替我用袖子遮了一下才变成功。那一刻的笑声比整座县城看我揭穿掌柜时的喝彩都好听。\n我的仇家确实不少，记得我真模样的人也总比榜上画得多。每次准备再闹一次大笑话，我会先摸摸自己兜里，有没有够买一双小鞋的钱。',
+      next: 'chapter2',
+    },
+    chapter1_choice1: {
+      kind: 'narration',
+      text: '看客联名预订了下一场，老板头一次要向乐工借台子。',
+      next: 'chapter1_choice1_letter',
+    },
+    chapter1_choice1_letter: {
+      kind: 'narration',
+      scene: 'brothel',
+      caption: '来信 · 「锤」的亲笔手记',
+      text: '教我弹第一支曲的先生只剩三根能使力的手指。他总说一支曲只要有三个音弹得对，剩下的可以请观众用耳朵替你补完。我当然不服，悄悄学了城里最有名的曲谱，练得指甲剥去一层，登台时从头到尾一音不错，台下却只有倒茶的声音。\n先生让我下台去看看听曲的人。坐在最边上的船妇并非不想听，她一直盯着漏雨的窗沿，怕弄湿了怀中的账本；中间的脚夫往门口望，是在等一个迟到的同伴；打扮得最体面的那位客人，甚至刚刚收到了家里的丧信。我只顾把自己的曲弹对，却没有留出一个音让别人走进来。\n第二次上台我把中段放慢了半拍。船妇用手肘挪开茶盏，脚夫的同伴正巧在那一拍跨进门，最后那位客人低着头落了一滴泪。我没有因此成为了不起的乐师，只是从那天起，知道同一桌人原来能听见截然不同的曲。\n后来有人重金买我一双听得准的耳朵，叫我把席间的每句话都带回去。我答应过一些事，也因此欠过一些人。每当夜深收琵琶，总能想起先生那三根手指，他教的是让我听见旁人，可从没教我该把听见的每一句话卖给谁。',
+      next: 'chapter2',
+    },
+    chapter1_answer: {
+      kind: 'dialogue',
+      speaker: 'wanderer',
+      mood: 'smile',
+      text: '你那一身力气用来搬桌子，让他说什么鬼话都有人听得清。',
       options: [
         {
-          text: '兴奋摩拳擦掌，等天黑就动手',
-          next: 'end_hong_a',
+          text: '赎回旧琴',
+          next: 'chapter1_choice0',
         },
         {
-          text: '乖乖练体术与剑，跟哥哥踏踏实实行走江湖',
-          next: 'end_hong_b',
-        },
-        {
-          text: '被哥哥拎回去，路上还回头跟骨挥手约下次',
-          next: 'end_hong_c',
+          text: '买下首场演出',
+          next: 'chapter1_choice1',
         },
       ],
     },
-    end_hong_a: {
-      kind: 'ending',
-      scene: 'road',
-      text: '【结局 · 鬼搭档】\n你和骨一拍即合，教训恶霸的点子一个接一个。剑每次跟在后面收拾残局，从无奈到习惯。你体术强横，力气奇大，浑不把风险放在眼里；所幸命好，次次化险为夷。江湖这碗饭，你吃得热热闹闹。',
+    chapter2: {
+      kind: 'narration',
+      scene: 'brothel',
+      chapter: '第二章 · 误打误撞的好主意',
+      text: '我和「骨」在画舫楼上摆开一桌空酒壶，假装要办一场只准用旧账付酒钱的宴席。真正最先上楼的是卖菜的阿婆，她带来一叠攒了三年的白条。我起先只想逗一个坏人，没想到有这么多人等着一句兑现。',
+      next: 'chapter2_scene',
     },
-    end_hong_b: {
-      kind: 'ending',
-      scene: 'road',
-      text: '【结局 · 兄妹同行】\n你跟回哥哥身边，老老实实练体术与剑。你剑术一般，力气却大得惊人，真到搏命时一双手比木剑还管用。你最在乎哥哥，谁若骂剑一句，你会让对方死得很惨。这一路兄妹相依，江湖再冷你也不怕。',
+    chapter2_scene: {
+      kind: 'narration',
+      scene: 'brothel',
+      text: '哥哥赶到时，我正努力用木剑撬开卡死的柜门。他扶正门轴，什么也没问，先替我把压皱的白条一张张抚平。等到最后一个人领完钱，我才敢告诉他，最早欠钱的那人拿他的名声来作过保。「剑」把最后一张白条递给我，先替我擦掉脸上的一小道灰。',
+      next: 'chapter2_visit',
     },
-    end_hong_c: {
-      kind: 'ending',
-      scene: 'road',
-      text: '【结局 · 幸运小侠】\n你赖不掉那杯酒，被哥哥拎回客栈，却一路笑嘻嘻。你幸运值高得离谱，好几次莫名其妙躲过危机，自己都没当回事。想法满天飞，鬼点子一箩筐，偶尔伪善一下哄人开心，日子过得热闹又自在。',
+    chapter2_visit: {
+      kind: 'dialogue',
+      speaker: 'swordsman',
+      mood: 'calm',
+      text: '我在楼下等到天黑，还以为你又把自己困在屋顶。',
+      next: 'chapter2_response',
     },
+    chapter2_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '我若叫你来，你头一件事肯定是叫我退到你身后。',
+      next: 'chapter2_question',
+    },
+    chapter2_question: {
+      kind: 'dialogue',
+      speaker: 'swordsman',
+      mood: 'soft',
+      text: '那你站在我旁边讲，这回我先听。',
+      next: 'chapter2_reply',
+    },
+    chapter2_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'plead',
+      text: '你可以生我的气，先听听我为什么没敢告诉你。',
+      next: 'chapter2_answer',
+    },
+    chapter2_choice0: {
+      kind: 'narration',
+      text: '哥哥替我压阵，我把赔款的来路当众讲清。',
+      next: 'chapter2_choice0_letter',
+    },
+    chapter2_choice0_letter: {
+      kind: 'narration',
+      scene: 'teahouse',
+      caption: '来信 · 「剑」的亲笔手记',
+      text: '师父教我练剑，最难的一课是在山道上走一百遍，每一趟都记下自己让过哪些人。我头两日记得极清楚，第三日却漏掉一个每天替我们劈柴的老人。我答辩说他从来不走在道中央，怎么能算我让过的人。师父反问我，若一个人一辈子都得先让你，你要到哪一天才看得见他。\n下山的时候，我带着一把铁剑和两套换洗衣裳。「虹」把自己的木剑倒插在竹篓里，一边走一边敲出奇怪的节拍。我总怕她撞着来往的人，不知不觉又把路中央的位置让给自己。是她从路边一团灌木里听见了细小的哭声。一个采笋人跌伤了脚，旁边每一双看起来走得很正的脚都错过了他。\n我们合力把人抬回村。主人家拿出仅剩的一壶酒，我坚持不肯收，妹妹却痛快地坐下喝了半杯。等到出村我才问她，明知那家人家境不好，怎么还敢受谢。她说如果我们什么都不要，伤者下回见到我们便只能一直低着头。半杯酒换得以后能平视相逢，是笔好买卖。\n我学武原是想把走歪的事情扶正，可天下的路并不都照山门的方向延伸。有人肯让我停下来听一会儿，已经是给我的第一份指点。',
+      next: 'chapter3',
+    },
+    chapter2_choice1: {
+      kind: 'narration',
+      text: '白条背面的小指印串起了另外三家受骗的摊子。',
+      next: 'chapter2_choice1_letter',
+    },
+    chapter2_choice1_letter: {
+      kind: 'narration',
+      scene: 'teahouse',
+      caption: '来信 · 「瓶」的亲笔手记',
+      text: '我开铺的第一年，卖得最好的是一枚有缺口的铜镜。它先卖给要出嫁的姑娘，换回一条缀珠的发带；又从姑娘娘家收回来，卖给过关认人的脚夫。镜子在街上绕了三圈，最后回到我手里，缺口也磨得不扎手了。账房问我究竟从这笔生意里赚了多少，我举着算盘算了半日，竟然答不上来。\n那时边境有条古怪的规矩，货物过河须在册上留名，可人若没有货，连自己的名字也登记不上。一名没有行李的妇人跟我借铜镜，说她愿意在对岸把它原样还我。她拿不出抵押，我记性偏偏又很好，看得出她曾经在我的摊前顺走过一小串珠子。我把这两件事都记进账里，才将镜子交到她手上。\n黄昏我去对岸收账，她已经走了，只留下一包缝得扎实的旧布。布里没有镜子，是一份沿河十七处收税摊子的名目，每一项旁边都细细写着实付的钱。她偷过我的东西，也肯替我记最难记的这一笔。自那以后，有权买消息的人总想连提供消息的人一起买走，我总要故意算错一次，让那一串名字从账面上少下去。\n后来有人在珍宝阁看见一面缺角的铜镜，出十倍的价钱我也不肯卖。失而复得的东西，有时要等好几年才知道应当算在哪一栏。',
+      next: 'chapter3',
+    },
+    chapter2_answer: {
+      kind: 'dialogue',
+      speaker: 'swordsman',
+      mood: 'soft',
+      text: '下回给我留个信，我也想看你自己把事情办完。',
+      options: [
+        {
+          text: '亲口澄清冒名担保',
+          next: 'chapter2_choice0',
+        },
+        {
+          text: '邀账主共同查验',
+          next: 'chapter2_choice1',
+        },
+      ],
+    },
+    chapter3: {
+      kind: 'narration',
+      scene: 'teahouse',
+      chapter: '第三章 · 好彩头归谁',
+      text: '新戏开唱当日，台口悬着一根红绳，说谁拉断就有一年好运。我伸手量了一下，绳子早被剪去大半。管事直冒汗，以为我要拆台，我却请他把那一段换成结实的麻绳。',
+      next: 'chapter3_scene',
+    },
+    chapter3_scene: {
+      kind: 'narration',
+      scene: 'teahouse',
+      text: '演到散场，我跟孩子们一起用力，红绸终于落下来，正好遮住哥哥被泥点溅花的脸。人们都说我天生幸运，我知道那根绳尾还有许多双手在拉。这回我一个名字也不想漏掉。「骨」将一截红绸绕在我木剑的剑柄上，笑嘻嘻地向我讨个彩头。',
+      next: 'chapter3_visit',
+    },
+    chapter3_visit: {
+      kind: 'dialogue',
+      speaker: 'wanderer',
+      mood: 'calm',
+      text: '好运可以分给这么多人，你自己打算留点什么？',
+      next: 'chapter3_response',
+    },
+    chapter3_response: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '我想把那碗热汤留下，小时候哥哥替我拨葱花，自己一口也没喝。',
+      next: 'chapter3_question',
+    },
+    chapter3_question: {
+      kind: 'dialogue',
+      speaker: 'wanderer',
+      mood: 'smile',
+      text: '那可糟了，少侠若也来，我们往后使坏岂不都得让他看着？',
+      next: 'chapter3_reply',
+    },
+    chapter3_reply: {
+      kind: 'dialogue',
+      speaker: 'self',
+      mood: 'calm',
+      text: '下次再有什么好玩的坏主意，记得替我哥哥也留把椅子。',
+      next: 'last_scene',
+    },
+    last_scene: {
+      kind: 'narration',
+      text: '散场后，一个小女孩捧着三粒铜钱跑来，说想买我的好运。她娘从渡口来回走了两趟，去年抵给戏班的琴还没能赎回去。我原本已经想好要给她变个把铜钱藏进袖管的把戏，话到嘴边却停住了。她一路小心攥着的钱都热了，她是认真的。我带她回到台上，请领乐的人当面翻开赎物的账。那把琴的主人终于被找到，原来所谓赎金里有一笔已经清过两回。小女孩仍想把铜钱给我，我只收了一枚，换来台口一碗两个人分着吃的馄饨。若好运真能买卖，我愿意把价目写得人人都看懂。',
+      next: 'chapter3_answer',
+    },
+    chapter3_choice0: {
+      kind: 'ending',
+      scene: 'teahouse',
+      caption: '结局 · 组一支民间乐班',
+      text: '乐工领唱，我负责抬鼓，哥哥守在最挤的台口。第一次演出挣的钱刚好够所有人吃两碗热馄饨。',
+    },
+    chapter3_choice1: {
+      kind: 'ending',
+      scene: 'teahouse',
+      caption: '结局 · 陪哥哥走四方',
+      text: '我用木剑在渡口的牌子上刻下欠款归还的日期，转身追上「剑」。这回是他把水囊交给我保管。',
+    },
+    chapter3_choice2: {
+      kind: 'ending',
+      scene: 'teahouse',
+      caption: '结局 · 留下办账席',
+      text: '每月十五，我开一桌只收白条的宴席。来找我的人渐渐没有最初那样害怕，我的好运也越分越多。',
+    },
+    chapter3_answer: {
+      kind: 'dialogue',
+      speaker: 'wanderer',
+      mood: 'smile',
+      text: '要我说，先留一碗摊上最热的汤。',
+      options: [
+        {
+          text: '组一支民间乐班',
+          next: 'chapter3_choice0',
+        },
+        {
+          text: '陪哥哥走四方',
+          next: 'chapter3_choice1',
+        },
+        {
+          text: '留下办账席',
+          next: 'chapter3_choice2',
+        },
+      ],
+    },
+  },
+  endingNotes: {
+    chapter1_choice0: '乐工让我挑第一支曲，我只会哼馄饨摊上招呼添汤的调子。',
+    chapter1_choice1: '预订过首演的人竟然全都来了，有人自己从家里搬了条长凳。',
+    chapter2_choice0: '哥哥把那张旧保单还给我，背面补了一句下回也带我去。',
+    chapter2_choice1: '摊主们给我留了三碗热汤，说账算清了，饭还可以慢慢吃。',
   },
 }

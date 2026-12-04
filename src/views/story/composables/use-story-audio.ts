@@ -1,182 +1,172 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { musicProfiles } from '../data/sound.ts'
-import type { MusicProfile, SceneId, VoiceProfile } from '../types.ts'
-import { speechText } from '../text.ts'
+import type { CharacterId, Mood, SceneId } from '../types.ts'
+import { narratorProfile, voiceProfiles } from '../data/sound.ts'
+import { speechText, voiceKey } from '../text.ts'
 
-const voiceNames = {
-  male: /男|\bmale\b|yunxi|yunjian|yunyang|kangkang|yunfeng|yunye|yunlin|yuncheng|yunzhou|yunhao|yunshan/i,
-  female:
-    /女|female|xiao|yunxia|yunna|yunqin|yunwan|yunwen|xuanxuan|ruirui|mengmeng|shuang|yuyao|yuan/i,
-}
+const music = {
+  palace: 'court',
+  east: 'court',
+  teahouse: 'road',
+  road: 'road',
+  archive: 'secret',
+  armory: 'secret',
+  brothel: 'secret',
+  infirmary: 'garden',
+  tribunal: 'court',
+  lantern: 'secret',
+  pavilion: 'road',
+  coast: 'tide',
+  border: 'tide',
+  garden: 'garden',
+  temple: 'garden',
+} satisfies Record<SceneId, string>
 
 export function useStoryAudio() {
-  const musicAvailable = ref<boolean>(typeof window.AudioContext === 'function')
-  const synthesis = window.speechSynthesis
-  const voiceAvailable = ref<boolean>(
-    Boolean(synthesis && window.SpeechSynthesisUtterance),
-  )
-  const musicOn = ref<boolean>(musicAvailable.value)
-  const voiceOn = ref<boolean>(voiceAvailable.value)
-  let context: AudioContext | undefined
-  let master: GainNode | undefined
-  let padGain: GainNode | undefined
-  let pads: OscillatorNode[] = []
-  const notes = new Set<OscillatorNode>()
-  let timer: number | undefined
+  const musicAvailable = ref(typeof Audio === 'function')
+  const voiceAvailable = ref(musicAvailable.value)
+  const musicOn = ref(musicAvailable.value)
+  const voiceOn = ref(voiceAvailable.value)
+  let soundtrack: HTMLAudioElement | undefined
+  let previousTrack: HTMLAudioElement | undefined
+  let speech: HTMLAudioElement | undefined
+  let fallback: SpeechSynthesisUtterance | undefined
+  let fading: number | undefined
+  let track = ''
+  let desired = 'court'
   let active = false
   let unlocked = false
-  let disposed = false
-  let profile: MusicProfile = musicProfiles.palace
-  let utterance: SpeechSynthesisUtterance | undefined
+  const volume = () => (speech || fallback ? 0.1 : 0.27)
 
   function stopMusic() {
-    window.clearTimeout(timer)
-    timer = undefined
-    for (const node of [...pads, ...notes]) {
-      node.stop()
-      node.disconnect()
-    }
-    notes.clear()
-    pads = []
-    padGain?.disconnect()
-    padGain = undefined
+    window.clearInterval(fading)
+    previousTrack?.pause()
+    previousTrack = undefined
+    soundtrack?.pause()
   }
-
-  function pluck() {
-    if (!context || !master || !pads.length) return
-    const oscillator = context.createOscillator()
-    const envelope = context.createGain()
-    const now = context.currentTime
-    oscillator.type = profile.wave
-    oscillator.frequency.value =
-      profile.scale[Math.floor(Math.random() * profile.scale.length)]
-    envelope.gain.setValueAtTime(0.0001, now)
-    envelope.gain.linearRampToValueAtTime(profile.melody, now + 0.02)
-    envelope.gain.exponentialRampToValueAtTime(0.0001, now + 1.4)
-    oscillator.connect(envelope).connect(master)
-    notes.add(oscillator)
-    oscillator.onended = () => {
-      notes.delete(oscillator)
-      oscillator.disconnect()
-      envelope.disconnect()
-    }
-    oscillator.start()
-    oscillator.stop(now + 1.5)
-    timer = window.setTimeout(
-      pluck,
-      profile.tempo * (0.7 + Math.random() * 0.8),
-    )
-  }
-
   function syncMusic() {
-    if (disposed || !active || !musicOn.value || document.hidden) {
+    if (!unlocked || !active || !musicOn.value || document.hidden) {
       stopMusic()
-      if (context?.state === 'running') void context.suspend().catch(() => {})
       return
     }
-    if (!context || !master) return
-    const current = context
-    void current
-      .resume()
-      .then(() => {
-        if (
-          disposed ||
-          !active ||
-          !musicOn.value ||
-          document.hidden ||
-          pads.length ||
-          !master
-        )
-          return
-        const gain = current.createGain()
-        padGain = gain
-        gain.gain.value = profile.padGain
-        gain.connect(master)
-        pads = [1, 1.5].map((multiplier) => {
-          const oscillator = current.createOscillator()
-          oscillator.frequency.value = profile.pad * multiplier
-          oscillator.connect(gain)
-          oscillator.start()
-          return oscillator
-        })
-        pluck()
-      })
-      .catch(() => {
-        if (!disposed) musicOn.value = false
-      })
+    if (soundtrack && track === desired) {
+      if (soundtrack.paused) {
+        soundtrack.volume = volume()
+        void soundtrack.play().catch(() => {})
+      }
+      return
+    }
+    window.clearInterval(fading)
+    previousTrack?.pause()
+    previousTrack = soundtrack
+    const previousVolume = previousTrack?.volume ?? 0
+    track = desired
+    soundtrack = new Audio('media/music/' + track + '.wav')
+    soundtrack.loop = true
+    soundtrack.volume = 0
+    void soundtrack.play().catch(() => {})
+    const start = performance.now()
+    fading = window.setInterval(() => {
+      const fraction = Math.min(1, (performance.now() - start) / 450)
+      if (soundtrack) soundtrack.volume = volume() * fraction
+      if (previousTrack) previousTrack.volume = previousVolume * (1 - fraction)
+      if (fraction === 1) {
+        previousTrack?.pause()
+        previousTrack = undefined
+        window.clearInterval(fading)
+      }
+    }, 35)
   }
-
+  function stopVoice() {
+    if (fallback) {
+      fallback.onend = fallback.onerror = null
+      fallback = undefined
+      window.speechSynthesis?.cancel()
+    }
+    if (speech) {
+      speech.onended = null
+      speech.onerror = null
+      speech.pause()
+      speech = undefined
+    }
+    if (soundtrack) soundtrack.volume = volume()
+  }
+  function speak(line: string, speaker: CharacterId | 'narrator', mood: Mood) {
+    stopVoice()
+    if (!line || !active || !unlocked || !voiceOn.value || document.hidden)
+      return
+    const clip = new Audio(
+      'media/voice/' + voiceKey(speaker, mood, line) + '.mp3',
+    )
+    // Allow a little more space between phrases in the narrated passages.
+    if (speaker === 'narrator') clip.playbackRate = 0.91
+    speech = clip
+    const finished = () => {
+      if (speech === clip) stopVoice()
+    }
+    const useDeviceVoice = () => {
+      if (speech !== clip) return
+      finished()
+      const synthesis = window.speechSynthesis
+      if (!synthesis || !window.SpeechSynthesisUtterance) return
+      const profile =
+        speaker === 'narrator' ? narratorProfile : voiceProfiles[speaker]
+      const chinese = synthesis
+        .getVoices()
+        .filter(
+          (voice) => voice.localService && /^(zh|cmn)(-|$)/i.test(voice.lang),
+        )
+      const pattern =
+        profile.gender === 'male'
+          ? /男|\bmale\b|yunxi|yunjian|yunyang|kangkang/i
+          : /女|female|xiao|tingting|meijia|sinji/i
+      const local =
+        chinese.find((voice) => pattern.test(voice.name)) ?? chinese[0]
+      if (!local) return
+      const message = new SpeechSynthesisUtterance(speechText(line))
+      fallback = message
+      message.voice = local
+      message.lang = local.lang
+      message.rate = profile.rate
+      message.pitch = profile.pitch
+      if (soundtrack) soundtrack.volume = volume()
+      message.onend = message.onerror = () => {
+        if (fallback === message) {
+          fallback = undefined
+          if (soundtrack) soundtrack.volume = volume()
+        }
+      }
+      synthesis.speak(message)
+    }
+    clip.onended = finished
+    clip.onerror = useDeviceVoice
+    if (soundtrack) soundtrack.volume = volume()
+    void clip.play().catch(useDeviceVoice)
+  }
   function unlock() {
     unlocked = true
-    if (!context && musicOn.value && musicAvailable.value) {
-      try {
-        context = new AudioContext()
-        master = context.createGain()
-        master.gain.value = 0.55
-        master.connect(context.destination)
-      } catch {
-        musicAvailable.value = false
-        musicOn.value = false
-      }
-    }
     syncMusic()
   }
-
-  function setScene(scene?: SceneId) {
-    profile = musicProfiles[scene ?? 'palace']
-    if (padGain && context && pads.length) {
-      const now = context.currentTime
-      padGain.gain.setTargetAtTime(profile.padGain, now, 0.1)
-      pads.forEach((oscillator, index) =>
-        oscillator.frequency.setTargetAtTime(
-          profile.pad * (index ? 1.5 : 1),
-          now,
-          0.1,
-        ),
-      )
-    }
-  }
-
-  function stopVoice() {
-    if (utterance) synthesis?.cancel()
-    utterance = undefined
-  }
-  function speak(line: string, profile: VoiceProfile) {
-    stopVoice()
-    const text = speechText(line)
-    if (!unlocked || !active || !voiceOn.value || document.hidden || !text)
-      return
-    const message = new SpeechSynthesisUtterance(text)
-    const voices = synthesis
-      .getVoices()
-      .filter((voice) => /^(zh|cmn|yue)(-|$)/i.test(voice.lang))
-    const voice =
-      voices.find((voice) => voiceNames[profile.gender].test(voice.name)) ??
-      voices[0]
-    if (voice) message.voice = voice
-    message.lang = voice?.lang ?? 'zh-CN'
-    message.rate = profile.rate
-    message.pitch = profile.pitch
-    message.onend = message.onerror = () => {
-      if (utterance === message) utterance = undefined
-    }
-    utterance = message
-    synthesis.speak(message)
-  }
-
-  function toggleMusic() {
-    musicOn.value = !musicOn.value
-    if (musicOn.value) unlock()
-    else syncMusic()
-  }
-  function toggleVoice() {
-    voiceOn.value = !voiceOn.value
-    if (!voiceOn.value) stopVoice()
+  function setContext(scene: SceneId | undefined, ending: boolean, mood: Mood) {
+    desired = ending
+      ? 'farewell'
+      : mood === 'angry'
+        ? 'tide'
+        : music[scene ?? 'palace']
+    syncMusic()
   }
   function setActive(value: boolean) {
     active = value
-    syncMusic()
     if (!value) stopVoice()
+    syncMusic()
+  }
+  function toggleMusic() {
+    musicOn.value = !musicOn.value
+    unlock()
+  }
+  function toggleVoice() {
+    voiceOn.value = !voiceOn.value
+    unlock()
+    if (!voiceOn.value) stopVoice()
   }
   function visibility() {
     if (document.hidden) stopVoice()
@@ -184,11 +174,9 @@ export function useStoryAudio() {
   }
   onMounted(() => document.addEventListener('visibilitychange', visibility))
   onBeforeUnmount(() => {
-    disposed = true
     document.removeEventListener('visibilitychange', visibility)
     stopVoice()
     stopMusic()
-    if (context) void context.close().catch(() => {})
   })
   return {
     musicAvailable,
@@ -196,7 +184,7 @@ export function useStoryAudio() {
     musicOn,
     voiceOn,
     unlock,
-    setScene,
+    setContext,
     setActive,
     toggleMusic,
     toggleVoice,

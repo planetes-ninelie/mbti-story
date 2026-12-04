@@ -1,6 +1,7 @@
 <template>
-  <main ref="stage" class="story-player" @click.self="advance">
+  <main ref="stage" class="story-player" @click="advance">
     <StoryImage
+      v-if="!intro || intro.id !== player.id"
       class="story-player__backdrop"
       :src="background"
       aria-hidden="true"
@@ -13,25 +14,11 @@
         class="story-control story-icon"
         title="返回"
         aria-label="返回"
-        @click="back"
+        @click.stop="back"
       >
-        <Icon name="arrow-left" />
+        <span aria-hidden="true">‹</span>
       </button>
-      <p v-if="!intro && session.node.chapter" class="story-toolbar__chapter">
-        {{ session.node.chapter }}
-      </p>
       <div class="story-toolbar__audio">
-        <button
-          type="button"
-          class="story-control story-icon"
-          :title="musicAvailable ? '音乐' : '当前浏览器不支持音乐'"
-          aria-label="音乐"
-          :aria-pressed="musicOn"
-          :disabled="!musicAvailable"
-          @click="audio.toggleMusic"
-        >
-          <Icon name="music-o" />
-        </button>
         <button
           type="button"
           class="story-control story-icon"
@@ -39,9 +26,20 @@
           aria-label="配音"
           :aria-pressed="voiceOn"
           :disabled="!voiceAvailable"
-          @click="toggleVoice"
+          @click.stop="toggleVoice"
         >
-          <Icon :name="voiceOn ? 'volume-o' : 'close'" />
+          <span aria-hidden="true">声</span>
+        </button>
+        <button
+          type="button"
+          class="story-control story-icon"
+          :title="musicAvailable ? '音乐' : '当前浏览器不支持音乐'"
+          aria-label="音乐"
+          :aria-pressed="musicOn"
+          :disabled="!musicAvailable"
+          @click.stop="audio.toggleMusic"
+        >
+          <span aria-hidden="true">乐</span>
         </button>
       </div>
     </header>
@@ -53,56 +51,31 @@
       @continue="advance"
     />
     <template v-else>
-      <div class="story-player__scene" @click="advance">
-        <template v-if="npc">
+      <div class="story-player__scene">
+        <p
+          v-if="session.node.chapter || session.node.caption"
+          class="story-player__chapter"
+        >
+          {{ session.node.chapter || session.node.caption }}
+        </p>
+        <template v-if="npc && speaking">
           <StoryImage
             class="story-player__sprite"
             :src="portrait"
             :fallback="portraits[npc.id]"
             :data-mood="mood"
           />
-          <span class="story-player__name" :style="{ color: npc.color }"
-            >{{ npc.name }} · {{ npc.mbti }}</span
-          >
         </template>
-        <div v-if="!speaker" class="story-player__narration" aria-hidden="true">
+        <p
+          v-if="!speaker && session.phase !== 'choices'"
+          class="story-player__narration"
+          aria-hidden="true"
+        >
           {{ visibleLine }}
-        </div>
+        </p>
       </div>
 
       <div class="story-player__reading">
-        <div
-          v-if="speaker"
-          class="story-dialog"
-          :style="{ '--character-color': speaker.color }"
-          @click="advance"
-        >
-          <StoryImage
-            v-if="!npc"
-            class="story-dialog__avatar"
-            :src="avatars[player.id]"
-            :placeholder="player.name"
-            :data-mood="mood"
-          />
-          <div class="story-dialog__body">
-            <div class="story-dialog__speaker">
-              {{
-                npc
-                  ? `${npc.name} · ${npc.title}`
-                  : `你 · ${player.name}（${player.title}）`
-              }}
-            </div>
-            <p aria-hidden="true">
-              {{ visibleLine
-              }}<span
-                v-if="session.phase === 'line'"
-                class="story-dialog__caret"
-              />
-            </p>
-          </div>
-        </div>
-        <span class="sr-only" aria-live="polite">{{ session.line }}</span>
-
         <div
           v-if="session.phase === 'choices'"
           class="story-actions"
@@ -115,9 +88,9 @@
             type="button"
             class="story-control"
             data-progression
-            @click="session.choose(index)"
+            @click.stop="session.choose(index)"
           >
-            {{ decorateText(option.text) }}
+            {{ option.text }}
           </button>
         </div>
         <div
@@ -130,44 +103,72 @@
             type="button"
             class="story-control"
             data-progression
-            @click="session.restart()"
+            @click.stop="session.restart()"
           >
             再探本线（回到第一章）
           </button>
-          <button type="button" class="story-control" @click="emit('exit')">
+          <button
+            type="button"
+            class="story-control"
+            @click.stop="emit('exit')"
+          >
             重新选择角色
           </button>
         </div>
-        <div v-else class="story-advance">
-          <button
-            key="advance"
-            type="button"
-            class="story-control story-icon"
-            data-progression
-            title="继续"
-            aria-label="继续"
-            @click="advance"
-          >
-            <Icon name="arrow-down" />
-          </button>
+        <div
+          v-if="speaker && speaking"
+          class="story-dialog"
+          :style="{ '--character-color': speaker.color }"
+        >
+          <StoryImage
+            v-if="!npc"
+            class="story-dialog__avatar"
+            :src="selfAvatar"
+            :fallback="avatars[player.id]"
+            :placeholder="`「${player.name}」`"
+            :data-mood="mood"
+          />
+          <div class="story-dialog__body">
+            <div class="story-dialog__speaker">
+              {{
+                npc
+                  ? `「${npc.name}」 · ${npc.title} · ${npc.mbti}`
+                  : `你 · 「${player.name}」（${player.title}）`
+              }}
+            </div>
+            <p aria-hidden="true">
+              {{ visibleLine
+              }}<span
+                v-if="session.phase === 'line'"
+                class="story-dialog__caret"
+              />
+            </p>
+          </div>
         </div>
       </div>
+      <span class="sr-only" aria-live="polite">{{ session.line }}</span>
+      <button
+        v-if="session.phase === 'typing' || session.phase === 'line'"
+        type="button"
+        class="story-advance"
+        data-progression
+        aria-label="继续"
+        @click.stop="advance"
+      >
+        {{ session.phase === 'typing' ? '轻触显示全句' : '轻触继续' }}
+      </button>
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { Icon } from 'vant'
-import 'vant/es/icon/style'
 import StoryImage from './story-image.vue'
 import StoryIntro from './story-intro.vue'
 import { characters } from '../data/characters.ts'
 import { avatars, backgrounds, expressions, portraits } from '../data/media.ts'
-import { narratorProfile, voiceProfiles } from '../data/sound.ts'
 import { useStory } from '../composables/use-story.ts'
 import { useStoryAudio } from '../composables/use-story-audio.ts'
-import { decorateText } from '../text.ts'
 import type { Character, CharacterId, Choice, Mood, Story } from '../types.ts'
 
 interface Props {
@@ -185,12 +186,15 @@ const intro = computed<Character | undefined>(() =>
 )
 const npc = computed<Character | undefined>(() => {
   const node = session.node
-  return node.kind === 'dialogue'
+  return node.kind === 'dialogue' && node.speaker !== props.player.id
     ? characters.find((character) => character.id === node.speaker)
     : undefined
 })
 const speaker = computed<Character | undefined>(() =>
   session.node.kind === 'dialogue' ? (npc.value ?? props.player) : undefined,
+)
+const speaking = computed(
+  () => session.phase === 'typing' || session.phase === 'line',
 )
 const mood = computed<Mood>(() =>
   session.node.kind === 'dialogue' ? (session.node.mood ?? 'calm') : 'calm',
@@ -203,6 +207,12 @@ const portrait = computed<string | undefined>(() =>
     ? (expressionImages[npc.value.id]?.[mood.value] ?? portraits[npc.value.id])
     : undefined,
 )
+const selfAvatar = computed(() => {
+  const variant = expressionImages[props.player.id]?.[mood.value]
+  return variant
+    ? variant.replace('media/moods/', 'media/heads/')
+    : avatars[props.player.id]
+})
 const background = computed<string | undefined>(() =>
   session.current.scene ? backgrounds[session.current.scene] : undefined,
 )
@@ -211,10 +221,7 @@ const options = computed<readonly Choice[]>(() =>
 )
 
 function readLine() {
-  audio.speak(
-    session.line,
-    speaker.value ? voiceProfiles[speaker.value.id] : narratorProfile,
-  )
+  audio.speak(session.line, speaker.value?.id ?? 'narrator', mood.value)
 }
 function advance() {
   audio.unlock()
@@ -229,7 +236,16 @@ function toggleVoice() {
     readLine()
 }
 
-watch(() => session.current.scene, audio.setScene, { immediate: true })
+watch(
+  () =>
+    [
+      session.current.scene,
+      session.node.kind === 'ending',
+      mood.value,
+    ] as const,
+  ([scene, ending, tone]) => audio.setContext(scene, ending, tone),
+  { immediate: true },
+)
 watch(
   () => session.phase === 'intro',
   (isIntro) => audio.setActive(!isIntro),
@@ -239,6 +255,7 @@ watch(() => session.revision, readLine)
 watch(
   () => session.phase,
   async (phase, previous) => {
+    if (phase === 'choices' || phase === 'ending') audio.stopVoice()
     if ((phase === 'typing' && previous === 'line') || phase === 'line') return
     const hadFocus = stage.value?.contains(document.activeElement)
     await nextTick()

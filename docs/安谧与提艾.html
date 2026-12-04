@@ -14,7 +14,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0e;color:#f2ecd
 .bg-layer::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.15) 0%,rgba(0,0,0,0.55) 100%);}
 
 /* 中央立绘（全身竖幅，放大主体，下半身延伸出画面底部） */
-.sprite{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:192%;object-fit:contain;object-position:top;opacity:0;transition:opacity 0.6s ease;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55));}
+.sprite{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:92%;object-fit:contain;object-position:top;opacity:0;transition:opacity 0.6s ease;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55));}
 .sprite.show{opacity:1;animation:breathe 3.4s ease-in-out infinite;}
 @keyframes breathe{0%,100%{margin-top:0;}50%{margin-top:-7px;}}
 /* 情绪态：冷厉 / 怒目 / 含笑 / 温柔 / 哀戚 / 讨饶 */
@@ -132,57 +132,57 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0e;color:#f2ecd
 <script>
 /* ================= 立绘 / 场景图 ================= */
 const IMG = {
-  ping:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GylJbSfI9o598ixkGvZcmZuKndh",
-  qi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IaUqbGFPXoBL21xi6RocgQ6unCe",
-  ba:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TJkxbRGtKoSPP8xjBKYceRLMneh",
-  gu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F6xabbup6oCCiax5e5QcIrUAnKg",
-  fa:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KZgsbb94ZooNm9xWqcHceXB3nqb",
-  die:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DTSWbfTURomyOmxUJnfcYnnWnVg",
-  jian:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HBAibHxFtoqbhNx86eocAF6Jnlc",
-  hong:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MT6LbRRKho0ooUxdr2xcMQFJndb",
-  ji:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TnBFboCzOoXnNExoyy9ciLoGnBh",
-  hu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZQX3bds2IopehJxMV95c18h5nub",
-  chi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DTEGbuMY2oAEm7xEBdsc45t7nHh",
-  san:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YircbLiv2oQSDwxmbQJcXoJvnKb",
-  zuan:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zv9ybNPUGopzpGx6YyDcYVcinUd",
-  hua:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EKfgbZ2foo5V79xnNw9c1UavnXe",
-  mo:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KvIRbfUIWoo6Q9xOmQbc7NbUn7k",
-  chui:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WoNIbGP6jou4lKxaoIJcxgQanIf"
+  ping:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZW2QbM544ovIkYxxxryclr2zn2e",
+  qi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XJXGbxX9pofyX8xBB5MchGvMnVd",
+  ba:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VJVabU3gook4ILxaPiHcWR49nm9",
+  gu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Eq6abThKDot1oPxGDD6cTMD0npe",
+  fa:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/X0JTbp7K3okUzJxCoy9cJq7InVg",
+  die:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZQTibjZsSo9HDsxVa8TcCSx4n8d",
+  jian:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Kiepb0TN5ooTZHx1Ck1cS8H4nKb",
+  hong:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CppGb43dooWcsQxYIDRc1BOunF0",
+  ji:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UwkSbUwtGoT23DxILYXc9Tvhnjb",
+  hu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Xge0b0eqxounC8xRQu7c8kl3noe",
+  chi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RsgHbpFCSotMd2xs9N1c6mq2n3b",
+  san:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XxCybPU5voOEcKxh8LCcnhaDnQd",
+  zuan:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JU3qbUdoxoCKQpxOriKc73tQnah",
+  hua:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NpeQbkqPVoDNquxPNv7cvzWXnJc",
+  mo:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Dqnyb13rvoN67xxCI3ucvKx6njg",
+  chui:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DqEibDcG4o18Mjx9QqPc13qpnpf"
 };
 /* 表情变体预留槽位：IMG_VAR[角色id][情绪] = 持久链接；未填则回退常态立绘 IMG[id] */
 const IMG_AVATAR = {
-  ping:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/H33HbBLrRo5Nd5xFSUNcUEdenOc",
-  qi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IYeybGs35o3y8QxQlblcFZx9nwc",
-  ba:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LOaEbrQd8oIB6vx4szhcGnhin7f",
-  gu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZyVVbh98bof1HYxWd2PcTMkvnHb",
-  fa:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SxwjbTZXAogZlTx2zhrcOsEVn8f",
-  die:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QTHubbiAho7d8ixiIkkckX9Ancg",
-  jian:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K9Rtb71rwoQmbexFpc3cbiGynnh",
-  hong:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SNoYb6hTGo3FXfxcu97cZqlpn6e",
-  ji:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Y2Pcb3LB5ob23mxEJdMcFuMCnMe",
-  hu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZShibhTEnok7GixYqUGcfBfpnic",
-  chi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EeqWboUq5odxQixelwLchcMxned",
-  san:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E8Djb41uZoPmVkxNgqBcncOfnOg",
-  zuan:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AZg1bO0Rsow1ObxcDPkcR5gRnvc",
-  hua:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KGlTb0BUtod3n2xswpOcdaz7n9g",
-  mo:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T83ibteXmoyFBoxKiLpchgcYnsg",
-  chui:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B80wbGNTgoMOPWxPrZAcuHatnzf"
+  ping:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VQOEb8nKtooiMUxy048cTSzJnmd",
+  qi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/M4SWb6tYJo3GlVx6iqWc4xkhnYx",
+  ba:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UdUqbbdrPoESXlxevYTcYXUhnUg",
+  gu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PVnkbVpNAoNm5kxwShccQ30YnIe",
+  fa:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HDL9bORYtoxhKgxSRMLc62mgnxf",
+  die:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DjnZbjyY1ol0Z9xC8HKcwTpwnDg",
+  jian:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V0IFbrlQboOSsvx7KvhcfvvDnAg",
+  hong:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HFuMbz4PwoAhckxkoP0cZBqxn3g",
+  ji:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fcn2bqYjcoKUOVxuWMzcMWW3nDw",
+  hu:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KzXfboSGKo5IQvxiMR6c0pzgnwe",
+  chi:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BBXsb3STxof2FCx0jeZcrO24nyd",
+  san:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KzELbk7EHoM2tlxVI03cicmWnGh",
+  zuan:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VfuDbonJqoUcJKxYEq1cEeSynof",
+  hua:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HoaebxpFjoj4cAxyDCPcGUGKnwc",
+  mo:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KjTabY58Do2tCOxd9itcSUYWnYf",
+  chui:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S31NbYCisoDYN8xLHRccg0FAn9c"
 };
 const IMG_VAR = {
-  qi:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IytWbU6QsoECsmx7SPvcEqjLnkb"},
-  ba:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IPKnbiLrEofJjzxw2xac5i24nJg",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JT8YbmareolUOFxQ7yacUkkOnod"},
-  san:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KI6LbudP6oKKkVxROiScUORqnXc",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I9hcbcG9KoImyYxA9rncRhQCnN8"},
-  ping:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WxOibVP7LoZVjmxIS2Uc8z6knO7"},
-  ji:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QTjFbsrGBoMiaOx0wxecPifsnbb"},
-  chi:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VdO1bHawZoiPdKxJvYVcsdWinkb"},
-  jian:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EUCRbksDEoV2UKxHxOycSS0DnKb",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O7zmbdM1Io4WcexyAuPceiPSnDf"},
-  mo:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CIzGbNyVioemW2xb0wFc4rzFnBb",cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KPdaboajcoXu48xQsmPcYAGRnUh",smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CX2zb5UU5o41VpxDfbBctUtbnHf"},
-  hu:{soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RPBmbmU5eovqrpxWgkbc2PxCnsh"},
-  die:{sad:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IlaCbHARBoJaNAxMNczcmyVZnsr",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JzOdbfHd0oy5rdxWX14ckuLenre"},
-  hong:{plead:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fm5cbsxOpomngVx1sn7cb5vvnie"},
-  gu:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UY8MbPTEzoICVNxT9V9c1fzBnVh"},
-  chui:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SffGbu05doAy59xaGewcUjWyn9c"},
-  zuan:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AW4QbQEfnoXAiBxNygJc9a2Cnzc"}
+  ba:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O8W0bSHQlokrTkxXESmcCbuyngf",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SWV1bkSF2olWHExr2Sfccy8bnqd"},
+  chi:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WjosbvRzkozsvixBs8gcE8Xsnfe"},
+  chui:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OIf9bg424ouMMNxayBBcmxiinjO"},
+  die:{sad:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OnDLb1t5eoX2GkxRWeZcy7z3nQc",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cc7BbSg0AozlMSxoMYNcVCzGn1e"},
+  gu:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Le3mbG7GRow3elx0ojKcRpXenWb"},
+  hong:{plead:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/D9hEbOctIo6JsHxEGCScljGwnLe"},
+  hu:{soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CLhlbR0EmouwTixAeuLcchBknBh"},
+  jian:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Of89bWTeroPkhmxscrFcqa4mn4b",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Sp5gbLs6EoT3wqx5RoGcXgvRnTe"},
+  ji:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZvGFbenvqokd3HxVRHVc8oghnIe"},
+  mo:{angry:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CXZMbTUoXoyZFMxREctcSiPFncd",cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MPNGbOasKoMGfLxX6Aac9Fd0n3g",smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SgiHbWK5BoC3KbxJIcActNFPntg"},
+  ping:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QQ1RbJPhdo04kzxBEEYcT2NqnDe"},
+  qi:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XJkvbYR7Yop0xsxrnTZc5xRMnFb"},
+  san:{smile:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IP0obdmAzoyiIWxZIdCc19WOn0c",soft:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TGLkbj8U2oXyZPxekzDcrMLbnlf"},
+  zuan:{cold:"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YnaLb2BcKo6FdMxzuMAcOByvnkb"}
 };
 function pickImg(id, mood){
   if(mood && IMG_VAR[id] && IMG_VAR[id][mood]) return IMG_VAR[id][mood];

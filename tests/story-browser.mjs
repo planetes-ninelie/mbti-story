@@ -1,156 +1,181 @@
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
-import { join } from 'node:path'
-import {
-  avatars,
-  expressions,
-  portraits,
-} from '../src/views/story/data/media.ts'
+import { resolve, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { preview } from 'vite'
+import { avatars } from '../src/views/story/data/media.ts'
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
-const base = process.env.STORY_URL || 'http://127.0.0.1:5173/'
+const server = process.env.STORY_URL
+  ? undefined
+  : await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
+const web = process.env.STORY_URL ?? server.resolvedUrls.local[0]
+const offline = pathToFileURL(resolve('dist/安谧与提艾.html')).href
 const browser = await chromium.launch()
 const artifactDir = process.env.STORY_SCREENSHOTS
 if (artifactDir) mkdirSync(artifactDir, { recursive: true })
-
 try {
-  for (const [width, height] of [
-    [1440, 900],
-    [320, 650],
-    [844, 390],
+  for (const [base, width, height, actor, name, type] of [
+    [web, 1440, 900, 'vessel', '瓶', 'INTP'],
+    [web, 390, 844, 'butterfly', '蝶', 'INFP'],
+    [offline, 320, 650, 'prince', '墨', 'ESTP'],
+    [offline, 844, 390, 'minister', '机', 'ISTJ'],
   ]) {
     const page = await browser.newPage({
       viewport: { width, height },
       reducedMotion: 'reduce',
-      hasTouch: width < 1000,
     })
-    page.setDefaultTimeout(7500)
+    page.setDefaultTimeout(12000)
     const errors = []
+    const remote = []
     page.on('pageerror', (error) => errors.push(error.message))
-    await page.addInitScript(() => {
-      window.audioEvents = {
-        speak: 0,
-        cancel: 0,
-        resume: 0,
-        suspend: 0,
-        close: 0,
-      }
-      for (const method of ['resume', 'suspend', 'close']) {
-        const original = AudioContext.prototype[method]
-        AudioContext.prototype[method] = function () {
-          window.audioEvents[method]++
-          return original.call(this)
-        }
-      }
-      speechSynthesis.speak = () => {
-        window.audioEvents.speak++
-      }
-      speechSynthesis.cancel = () => {
-        window.audioEvents.cancel++
-      }
-    })
-    await page.route('https://media.doubao.com/**', (route) => {
-      if (
-        route.request().url() === expressions.banner.cold ||
-        route.request().url() === avatars.drummer
-      ) {
+    if (base === offline)
+      await page.route(/^https?:/, (route) => {
+        remote.push(route.request().url())
         return route.abort()
-      }
-      if (process.env.STORY_LIVE_IMAGES) return route.continue()
-      return route.fulfill({
-        contentType: 'image/svg+xml',
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><rect width="320" height="320" fill="#405360"/></svg>',
       })
+    // Inspect the actual Media elements, including decoding and cancellation.
+    await page.addInitScript(() => {
+      window.playedMedia = []
+      const original = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () {
+        window.playedMedia.push(this)
+        return original.call(this)
+      }
     })
-    const button = (name) => page.getByRole('button', { name, exact: true })
-    const intro = page.locator('.intro')
-    const choiceGroup = page.getByRole('group', { name: '剧情选项' })
-    const ending = page.getByRole('group', { name: '结局操作' })
-    const assertNoOverflow = async () =>
-      assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        true,
-      )
-
+    const button = (label) =>
+      page.getByRole('button', { name: label, exact: true })
     await page.goto(base, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: '「安谧」与「提艾」' }).waitFor()
     assert.equal(await page.locator('.character-card').count(), 16)
-    await assertNoOverflow()
+    const stage = await page.locator('.story-picker').boundingBox()
+    assert.ok(Math.abs(stage.width / stage.height - 9 / 16) < 0.002)
+    assert.ok(Math.abs(stage.x - (width - stage.width) / 2) < 1)
+    const link = page.getByRole('link', { name: '「' + name + '」 ' + type })
+    await link.scrollIntoViewIfNeeded()
+    const head = link.locator('img')
+    assert.equal(await head.getAttribute('src'), avatars[actor])
+    await head.evaluate((img) => img.decode())
+    assert.equal(
+      await head.evaluate((img) => img.naturalWidth === img.naturalHeight),
+      true,
+    )
     if (artifactDir)
       await page.screenshot({
-        path: join(artifactDir, `selection-${width}.png`),
+        path: join(artifactDir, 'select-' + actor + '.png'),
       })
-    await page.getByRole('link', { name: '瓶 INTP' }).press('Enter')
-    await intro.getByRole('heading', { name: '瓶' }).waitFor()
-    assert.match(page.url(), /#\/play\/vessel$/)
-    assert.equal(await page.evaluate(() => window.audioEvents.speak), 0)
+    await link.click()
+    await page
+      .locator('.intro h1')
+      .filter({ hasText: '「' + name + '」' })
+      .waitFor()
     await button('继续').click()
-    await page.waitForFunction(
-      () => window.audioEvents.speak > 0 && window.audioEvents.resume > 0,
+    await page.waitForFunction(() =>
+      window.playedMedia.some(
+        (media) => media.src.endsWith('.wav') && media.readyState >= 2,
+      ),
     )
-    const line = page.locator('[aria-live="polite"]')
-    const before = await line.textContent()
-    await button('配音').click()
+    await page.waitForFunction(() =>
+      window.playedMedia.some(
+        (media) => media.src.endsWith('.mp3') && media.readyState >= 2,
+      ),
+    )
     await button('音乐').click()
-    assert.equal(await button('配音').getAttribute('aria-pressed'), 'false')
+    await button('配音').click()
     assert.equal(await button('音乐').getAttribute('aria-pressed'), 'false')
-    assert.equal(await line.textContent(), before)
-    await page.waitForFunction(
-      () => window.audioEvents.cancel > 0 && window.audioEvents.suspend > 0,
+    assert.equal(await button('配音').getAttribute('aria-pressed'), 'false')
+    assert.ok(
+      await page.evaluate(() =>
+        window.playedMedia.every((media) => media.paused),
+      ),
     )
-    let groups = 0
-    let sawBanner = 0
-    for (let step = 0; step < 80 && !(await ending.isVisible()); step++) {
-      if (await choiceGroup.isVisible()) {
-        const last = await page.locator('.story-dialog').boundingBox()
-        const first = await choiceGroup.boundingBox()
-        assert.ok(last && first && last.y + last.height <= first.y)
-        await assertNoOverflow()
-        groups++
-        if (groups === 1) {
-          await page.waitForFunction(
-            (expected) =>
-              document
-                .querySelector('.story-player__sprite')
-                ?.getAttribute('src') === expected,
-            portraits.banner,
-          )
+    let branches = 0,
+      visits = 0,
+      self = false,
+      other = false
+    const introductions = new Set()
+    const chapters = new Set()
+    while (visits++ < 350) {
+      const state = await page.evaluate(() => {
+        const get = (selector) => document.querySelector(selector)
+        return {
+          intro: get('.intro h1')?.textContent,
+          chapter: get('.story-player__chapter')?.textContent,
+          ending: !!get('[aria-label="结局操作"]'),
+          choices: !!get('[aria-label="剧情选项"]'),
+          npc: get('.story-player__sprite')?.getAttribute('src'),
+          head: get('.story-dialog__avatar')?.getAttribute('src'),
+          who: get('.story-dialog__speaker')?.textContent.trim(),
+          narration: !!get('.story-player__narration'),
+        }
+      })
+      if (state.ending) break
+      if (state.intro) {
+        assert.ok(!introductions.has(state.intro), state.intro)
+        introductions.add(state.intro)
+      }
+      if (state.chapter?.match(/^第[一二三]章/)) chapters.add(state.chapter)
+      if (state.head) {
+        assert.ok(state.who.includes('你 · 「' + name + '」') && !state.npc)
+        assert.ok(state.head.startsWith('media/heads/'))
+        self = true
+      }
+      if (state.npc) {
+        assert.ok(!state.head && !state.who.includes('你 ·'))
+        if (!other) {
+          const sprite = page.locator('img.story-player__sprite')
+          await sprite.evaluate((img) => img.decode())
+          const bounds = await sprite.boundingBox()
+          assert.ok(Math.abs(bounds.width / stage.width - 1.38) < 0.01)
           if (artifactDir)
             await page.screenshot({
-              path: join(artifactDir, `branch-${width}.png`),
-              fullPage: true,
+              path: join(artifactDir, 'guest-' + actor + '.png'),
             })
         }
-        await choiceGroup.getByRole('button').first().click()
-      } else {
-        sawBanner += Number(
-          await intro.getByRole('heading', { name: '旗' }).isVisible(),
-        )
-        await button('继续').click()
+        other = true
       }
+      if (state.narration) assert.ok(!state.head && !state.npc && !state.who)
+      if (state.choices) {
+        assert.ok(!state.head && !state.npc && !state.who)
+        const choices = page.getByRole('group', { name: '剧情选项' })
+        const rect = await choices.boundingBox()
+        assert.ok(
+          rect.x >= stage.x - 1 &&
+            rect.y >= stage.y &&
+            rect.y + rect.height <= stage.y + stage.height + 1,
+        )
+        const all = choices.getByRole('button')
+        await all.nth(actor === 'prince' ? 1 : 0).click()
+        branches++
+      } else await button('继续').dispatchEvent('click')
     }
-    await ending.waitFor()
-    assert.equal(groups, 3)
-    assert.equal(sawBanner, 1)
+    assert.ok(visits < 350)
+    await page.getByRole('group', { name: '结局操作' }).waitFor()
+    assert.equal(branches, 3)
+    assert.equal(chapters.size, 3)
+    assert.ok(self && other)
     await button('再探本线（回到第一章）').click()
-    await intro.getByRole('heading', { name: '瓶' }).waitFor()
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await intro.getByRole('heading', { name: '瓶' }).waitFor()
-    await button('音乐').click()
-    await button('音乐').click()
-    await button('继续').click()
-    await page.waitForFunction(() => window.audioEvents.resume > 0)
+    await page.locator('.intro h1').filter({ hasText: name }).waitFor()
     await button('返回').click()
-    await page.getByRole('heading', { name: '「安谧」与「提艾」' }).waitFor()
-    await page.waitForFunction(() => window.audioEvents.close === 1)
-    await page.goto(`${base}#/play/not-a-character`)
-    await page.getByRole('heading', { name: '「安谧」与「提艾」' }).waitFor()
+    await page.locator('.story-picker').waitFor()
     assert.deepEqual(errors, [])
-    console.log(`通过：${width} × ${height}`)
+    assert.deepEqual(remote, [])
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    )
+    console.log(
+      '通过',
+      base === offline ? '离线 HTML' : '网页',
+      width,
+      height,
+      name,
+      visits + '次推进',
+    )
     await page.close()
   }
 } finally {
   await browser.close()
+  if (server) await new Promise((done) => server.httpServer.close(done))
 }

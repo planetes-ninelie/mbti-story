@@ -60,15 +60,6 @@ label {
   cursor: not-allowed;
 }
 
-.story-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  font-size: 18px;
-}
-
 @media (hover: hover) {
   .story-control:not(:disabled):hover {
     background: #383231;

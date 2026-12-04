@@ -1,5 +1,7 @@
 <template>
-  <RouterView v-if="route.meta.story" :key="route.path" />
+  <div v-if="route.meta.story" class="story-shell">
+    <RouterView :key="route.path" />
+  </div>
   <div v-else class="shell">
     <header class="shell__header">
       <div class="shell__bar">
@@ -30,12 +32,24 @@ const route = useRoute()
 watchEffect(() => {
   document.documentElement.lang = route.meta.story ? 'zh-CN' : locale.value
   document.title = route.meta.story
-    ? '安谧与提艾 · MBTI 古风角色扮演'
+    ? '「安谧」与「提艾」 · MBTI 古风角色扮演'
     : 'MBTI Story'
 })
 </script>
 
 <style scoped lang="scss">
+.story-shell {
+  display: grid;
+  place-content: center;
+  grid-template-columns: min(100vw, 56.25dvh, 520px);
+  grid-template-rows: min(177.77778vw, 100dvh, 924.44444px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #0a0a0e;
+  color: #f2ecdc;
+  font-family: KaiTi, STKaiti, 'Noto Serif SC', serif;
+}
+
 .shell {
   min-height: 100vh;
   min-height: 100dvh;

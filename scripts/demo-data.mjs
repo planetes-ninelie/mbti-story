@@ -2,6 +2,8 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import prettier from 'prettier'
 import ts from 'typescript'
+import { introductions } from './story/introductions.mjs'
+import { makeStories, moods } from './story/assemble.mjs'
 
 const ids = new Map(
   Object.entries({
@@ -71,7 +73,6 @@ export function readDemo() {
     'NAMES',
     'TITLE_PAIRS',
     'COMMON_WORDS',
-    'MUSIC_SCENE',
     'VOICE_CFG',
     'NARRATOR_CFG',
   ]
@@ -91,6 +92,38 @@ export function readDemo() {
 
 export async function demoFiles() {
   const data = readDemo()
+  data.stories = makeStories(data.charList)
+  data.IMG = Object.fromEntries(
+    [...ids.keys()].map((key) => [key, 'media/full/' + key + '.webp']),
+  )
+  data.IMG_AVATAR = Object.fromEntries(
+    [...ids.keys()].map((key) => [key, 'media/heads/' + key + '.webp']),
+  )
+  data.IMG_VAR = Object.fromEntries(
+    Object.entries(moods).map(([key, list]) => [
+      key,
+      Object.fromEntries(
+        list.map((mood) => [mood, 'media/moods/' + key + '-' + mood + '.webp']),
+      ),
+    ]),
+  )
+  data.BG = Object.fromEntries(
+    [
+      ...Object.keys(data.BG),
+      'archive',
+      'infirmary',
+      'tribunal',
+      'lantern',
+      'pavilion',
+    ].map((key) => [
+      key,
+      key === 'archive'
+        ? 'media/scenes/archive.jpg'
+        : 'media/locations/' + key + '.webp',
+    ]),
+  )
+  for (const character of data.charList)
+    character.intro = introductions[character.id]
   const entries = (value) => JSON.stringify(value, null, 2)
   const keyed = (object) =>
     Object.fromEntries(
@@ -106,8 +139,7 @@ export async function demoFiles() {
       export const names = ${entries(data.NAMES)};
       export const titles = ${entries(data.TITLE_PAIRS)};
       export const commonWords = ${entries(data.COMMON_WORDS)};`,
-    'sound.ts': `import type { SceneId, CharacterId, MusicProfile, VoiceProfile } from '../types.ts';
-      export const musicProfiles = ${entries(data.MUSIC_SCENE)} satisfies Record<SceneId, MusicProfile>;
+    'sound.ts': `import type { CharacterId, VoiceProfile } from '../types.ts';
       export const voiceProfiles = ${entries(keyed(data.VOICE_CFG))} satisfies Record<CharacterId, VoiceProfile>;
       export const narratorProfile = ${entries(data.NARRATOR_CFG)} satisfies VoiceProfile;`,
     'routes/index.ts': `import type { CharacterId, Story } from '../../types.ts';
@@ -140,7 +172,7 @@ export async function demoFiles() {
     )
     sources[`routes/${id(key)}.ts`] =
       `import type { Story } from '../../types.ts';
-      export const story: Story = ${entries({ start: route.start, nodes })};`
+      export const story: Story = ${entries({ start: route.start, nodes, endingNotes: route.endingNotes })};`
   }
   const options = await prettier.resolveConfig(
     new URL('../package.json', import.meta.url),
@@ -149,7 +181,7 @@ export async function demoFiles() {
     Object.entries(sources).map(async ([name, source]) => {
       const file = new URL(`../src/views/story/data/${name}`, import.meta.url)
       const text = await prettier.format(
-        `// 由 scripts/demo-data.mjs 从参考 Demo 生成。\n${source}\n`,
+        `// 由 scripts/demo-data.mjs 从角色设定与剧本生成。\n${source}\n`,
         { ...options, parser: 'typescript' },
       )
       return [file, text]
@@ -166,7 +198,7 @@ if (
       mkdirSync(new URL('.', file), { recursive: true })
       writeFileSync(file, text)
     } else if (readFileSync(file, 'utf8') !== text) {
-      throw new Error(`与 Demo 不一致：${fileURLToPath(file)}`)
+      throw new Error(`生成文件与剧本不一致：${fileURLToPath(file)}`)
     }
   }
 }

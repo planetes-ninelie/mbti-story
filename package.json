@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run type-check && vite build",
+    "build": "npm run type-check && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
     "test": "node scripts/demo-data.mjs && node --disable-warning=ExperimentalWarning --test tests/story.test.mjs",
     "story:generate": "node scripts/demo-data.mjs --write",
