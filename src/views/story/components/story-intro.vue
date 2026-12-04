@@ -1,5 +1,8 @@
 <template>
-  <section class="intro" :style="{ '--character-color': character.color }">
+  <section
+    class="intro story-scroll"
+    :style="{ '--character-color': character.color }"
+  >
     <p class="intro__role">
       {{ `${self ? '主控' : '登场'} · 「${character.nation}」` }}
     </p>

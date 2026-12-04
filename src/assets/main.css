@@ -32,6 +32,36 @@ label {
   outline-offset: 3px;
 }
 
+@media (forced-colors: none) {
+  .story-scroll {
+    --story-scroll-thumb: #978662;
+    --story-scroll-track: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--story-scroll-thumb) var(--story-scroll-track);
+  }
+
+  .story-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background: var(--story-scroll-track);
+  }
+
+  .story-scroll::-webkit-scrollbar-thumb {
+    background: var(--story-scroll-thumb);
+    border-radius: 6px;
+  }
+}
+
+@media (pointer: coarse) and (forced-colors: none) {
+  .story-scroll {
+    scrollbar-width: none;
+  }
+
+  .story-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .story-control {
   min-height: 44px;
   min-width: 44px;

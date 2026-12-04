@@ -1,5 +1,5 @@
 <template>
-  <main class="story-picker">
+  <main class="story-picker story-scroll">
     <h1>「安谧」与「提艾」</h1>
     <ul class="character-grid">
       <li v-for="(character, index) of characters" :key="character.id">
@@ -32,13 +32,16 @@ import StoryImage from './components/story-image.vue'
 
 <style scoped lang="scss">
 .story-picker {
+  --story-scroll-track: #0a0a0f;
+  --story-scroll-thumb: #60606c;
+  color-scheme: dark;
   height: 100%;
   overflow-y: auto;
   padding: max(26px, env(safe-area-inset-top, 0px))
     max(18px, env(safe-area-inset-right, 0px))
     max(40px, env(safe-area-inset-bottom, 0px))
     max(18px, env(safe-area-inset-left, 0px));
-  background: #0a0a0f;
+  background: var(--story-scroll-track);
 
   h1 {
     margin: 0 0 22px;

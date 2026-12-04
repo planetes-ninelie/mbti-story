@@ -11,35 +11,35 @@
     <header class="story-toolbar">
       <button
         type="button"
-        class="story-control story-icon"
+        class="story-icon"
         title="返回"
         aria-label="返回"
         @click.stop="back"
       >
-        <span aria-hidden="true">‹</span>
+        <StoryToolIcon kind="back" />
       </button>
       <div class="story-toolbar__audio">
         <button
           type="button"
-          class="story-control story-icon"
+          class="story-icon"
           :title="voiceAvailable ? '配音' : '当前浏览器不支持配音'"
           aria-label="配音"
           :aria-pressed="voiceOn"
           :disabled="!voiceAvailable"
           @click.stop="toggleVoice"
         >
-          <span aria-hidden="true">声</span>
+          <StoryToolIcon kind="voice" :muted="!voiceOn" />
         </button>
         <button
           type="button"
-          class="story-control story-icon"
+          class="story-icon"
           :title="musicAvailable ? '音乐' : '当前浏览器不支持音乐'"
           aria-label="音乐"
           :aria-pressed="musicOn"
           :disabled="!musicAvailable"
           @click.stop="audio.toggleMusic"
         >
-          <span aria-hidden="true">乐</span>
+          <StoryToolIcon kind="music" :muted="!musicOn" />
         </button>
       </div>
     </header>
@@ -75,7 +75,7 @@
         </p>
       </div>
 
-      <div class="story-player__reading">
+      <div class="story-player__reading story-scroll">
         <div
           v-if="session.phase === 'choices'"
           class="story-actions"
@@ -165,6 +165,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import StoryImage from './story-image.vue'
 import StoryIntro from './story-intro.vue'
+import StoryToolIcon from './story-tool-icon.vue'
 import { characters } from '../data/characters.ts'
 import { avatars, backgrounds, expressions, portraits } from '../data/media.ts'
 import { useStory } from '../composables/use-story.ts'

@@ -24,6 +24,7 @@ try {
   ]) {
     const page = await browser.newPage({
       viewport: { width, height },
+      hasTouch: width <= 390,
       reducedMotion: 'reduce',
     })
     page.setDefaultTimeout(12000)
@@ -49,9 +50,53 @@ try {
     await page.goto(base, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: '「安谧」与「提艾」' }).waitFor()
     assert.equal(await page.locator('.character-card').count(), 16)
-    const stage = await page.locator('.story-picker').boundingBox()
+    const picker = page.locator('.story-picker')
+    const stage = await picker.boundingBox()
     assert.ok(Math.abs(stage.width / stage.height - 9 / 16) < 0.002)
     assert.ok(Math.abs(stage.x - (width - stage.width) / 2) < 1)
+    assert.equal(
+      await picker.evaluate((el) => getComputedStyle(el).scrollbarWidth),
+      width <= 390 ? 'none' : 'thin',
+    )
+    if (actor === 'wanderer') {
+      await picker.getByRole('link').first().focus()
+      await page.keyboard.press('End')
+      await page.waitForFunction(() => {
+        const el = document.querySelector('.story-picker')
+        return (
+          el.scrollTop > 0 &&
+          el.scrollHeight - el.clientHeight - el.scrollTop < 1
+        )
+      })
+      await page.mouse.move(
+        stage.x + stage.width / 2,
+        stage.y + stage.height / 2,
+      )
+      await page.mouse.wheel(0, -3000)
+      await page.waitForFunction(
+        () => document.querySelector('.story-picker').scrollTop === 0,
+      )
+    }
+    if (actor === 'butterfly') {
+      const touch = await page.context().newCDPSession(page)
+      const x = stage.x + stage.width / 2
+      const y = stage.y + stage.height / 2
+      for (const [type, dy] of [
+        ['touchStart', 0],
+        ['touchMove', -60],
+        ['touchMove', -140],
+        ['touchEnd', 0],
+      ]) {
+        await touch.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x, y: y + dy }],
+        })
+      }
+      await page.waitForFunction(
+        () => document.querySelector('.story-picker').scrollTop > 0,
+      )
+      await touch.detach()
+    }
     const link = page.getByRole('link', { name: '「' + name + '」 ' + type })
     await link.scrollIntoViewIfNeeded()
     const head = link.locator('img')
